@@ -35,9 +35,9 @@
   <section class="hero">
     <div class="wrap hero-grid">
       <div>
-        <span class="badge">✨ <span data-i18n="hero.badge">عناية ببشرتك تبدأ من هنا</span></span>
-        <h1 data-i18n="hero.title">إشراقة بشرتك <span data-i18n="hero.titleAccent">تبدأ معنا</span></h1>
-        <p class="lead" data-i18n="hero.lead">مركز هيلثي جلو للعناية بالبشرة والجمال، نقدم جلسات تجميلية وعلاجية بأعلى معايير التعقيم باستخدام أجهزة معتمدة وفريق متخصص.</p>
+        <h1 data-i18n="hero.heading">جمالك الحقيقي يبدأ من الداخل.. مرحباً بكِ في Healthy Glow</h1>
+        <p class="lead" data-i18n="hero.bodyP1">في مركز هيلثي جلو، مش بنقدم مجرد جلسات تجميل، إحنا بنقدم عناية متكاملة بمعنى الكلمة. بفضل خلفية طبية وتدريبية معتمدة تجمع بين التغذية العلاجية، علوم البشرة، واللياقة البدنية، صممنا برامجنا عشان تساعدك توصلي لنسخة أفضل وأكثر إشراقة من نفسك.</p>
+        <p class="lead" data-i18n="hero.bodyP2">نستخدم أحدث الأجهزة المعتمدة وأعلى معايير التعقيم، وبنقدملك خطط مخصصة (تغذية، عناية بالبشرة، أو شد وتنحيف) بإشراف متخصص لضمان صحتك وجمالك.</p>
         <div class="hero-ctas">
           <button class="btn-primary" id="heroBookBtn" data-i18n="hero.ctaPrimary">احجزي استشارتك المجانية</button>
           <button class="btn-ghost" id="heroServicesBtn" data-i18n="hero.ctaGhost">تعرفي على خدماتنا</button>
@@ -65,11 +65,6 @@
   <!-- SERVICES -->
   <section id="services" class="alt">
     <div class="wrap">
-      <div class="section-head">
-        <span class="eyebrow" data-i18n="services.eyebrow">خدماتنا</span>
-        <h2 data-i18n="services.title">خدمات العناية والتجميل</h2>
-        <p data-i18n="services.sub">اختاري الخدمة المناسبة لبشرتك وأكملي حجزك خلال دقائق</p>
-      </div>
       <div id="serviceCategories"></div>
     </div>
   </section>
@@ -98,8 +93,12 @@
         <div class="stat-card"><b id="statRatingFront">4.9</b><span data-i18n="cred.rating">تقييم من 5</span></div>
         <div class="stat-card"><b>100%</b><span data-i18n="cred.sterile">تعقيم كامل</span></div>
       </div>
-      <div class="cert-marquee" id="certMarquee">
-        <div class="cert-track" id="certTrack"></div>
+      <div class="cert-carousel">
+        <button class="cert-arrow cert-arrow-prev" id="certPrevBtn" aria-label="Previous">&lsaquo;</button>
+        <div class="cert-viewport" id="certViewport">
+          <div class="cert-track" id="certTrack"></div>
+        </div>
+        <button class="cert-arrow cert-arrow-next" id="certNextBtn" aria-label="Next">&rsaquo;</button>
       </div>
     </div>
   </section>
@@ -109,11 +108,15 @@
     <div class="wrap">
       <div class="section-head">
         <span class="eyebrow" data-i18n="book.eyebrow">حجز سريع</span>
-        <h2 data-i18n="book.title">احجزي موعدك الآن</h2>
+        <h2 data-i18n="book.title">احجز موعدك الآن</h2>
         <p data-i18n="book.sub">اختاري الخدمة والموعد المناسب وسيتم تحويلك مباشرة للواتساب لتأكيد الحجز</p>
       </div>
       <div class="book-box">
         <div>
+          <div class="field">
+            <label data-i18n="book.categoryLabel">القسم</label>
+            <select id="bookCategory"></select>
+          </div>
           <div class="field">
             <label data-i18n="book.serviceLabel">الخدمة</label>
             <select id="bookService"></select>
@@ -161,7 +164,7 @@
     <button class="cv-btn" id="cvBtn" data-i18n="footer.cv">السيرة الذاتية</button>
     <div class="footer-center">
       <div class="f-brand" data-i18n="brand">مركز هيلثي جلو</div>
-      <div data-i18n="footer.tagline">عنايتك بشرتك، أولويتنا</div>
+      <div data-i18n="footer.tagline">العناية بصحتك وجمالك أولويتنا</div>
     </div>
     <div class="footer-spacer"></div>
   </div>

@@ -45,25 +45,24 @@ const STRINGS = {
     "brand":"مركز هيلثي جلو",
     "doctor.name":"دكتورة نجلاء إبراهيم السيد",
     "nav.dashboard":"لوحة التحكم","nav.book":"احجزي الآن",
-    "hero.badge":"عناية ببشرتك تبدأ من هنا",
-    "hero.title":"إشراقة بشرتك ","hero.titleAccent":"تبدأ معنا",
-    "hero.lead":"مركز هيلثي جلو للعناية بالبشرة والجمال، نقدم جلسات تجميلية وعلاجية بأعلى معايير التعقيم باستخدام أجهزة معتمدة وفريق متخصص.",
+    "hero.heading":"جمالك الحقيقي يبدأ من الداخل.. مرحباً بكِ في Healthy Glow",
+    "hero.bodyP1":"في مركز هيلثي جلو، مش بنقدم مجرد جلسات تجميل، إحنا بنقدم عناية متكاملة بمعنى الكلمة. بفضل خلفية طبية وتدريبية معتمدة تجمع بين التغذية العلاجية، علوم البشرة، واللياقة البدنية، صممنا برامجنا عشان تساعدك توصلي لنسخة أفضل وأكثر إشراقة من نفسك.",
+    "hero.bodyP2":"نستخدم أحدث الأجهزة المعتمدة وأعلى معايير التعقيم، وبنقدملك خطط مخصصة (تغذية، عناية بالبشرة، أو شد وتنحيف) بإشراف متخصص لضمان صحتك وجمالك.",
     "hero.ctaPrimary":"احجزي استشارتك المجانية","hero.ctaGhost":"تعرفي على خدماتنا",
     "hero.yearsLabel":"سنوات خبرة","hero.casesLabel":"حالة ناجحة","hero.ratingLabel":"تقييم العميلات",
     "pill.sterile":"تعقيم كامل","pill.devices":"أجهزة معتمدة","pill.consult":"استشارة أولية",
-    "services.eyebrow":"خدماتنا","services.title":"خدمات العناية والتجميل","services.sub":"اختاري الخدمة المناسبة لبشرتك وأكملي حجزك خلال دقائق",
     "ba.eyebrow":"نتائج حقيقية","ba.title":"قبل وبعد",
     "ba.before":"قبل","ba.after":"بعد","ba.case1":"تفتيح البشرة وتوحيد اللون","ba.case2":"نضارة وشد البشرة",
     "cred.eyebrow":"موثوقية","cred.title":"شهاداتنا وإنجازاتنا",
     "cred.years":"سنوات خبرة","cred.cases":"حالة تمت بنجاح","cred.rating":"تقييم من 5","cred.sterile":"تعقيم كامل",
     "cred.cert1":"شهادة معتمدة في طب التجميل وعلوم البشرة","cred.cert2":"عضوية جمعية التجميل والعناية بالبشرة","cred.cert3":"تدريب متقدم على أجهزة التجميل الحديثة",
-    "book.eyebrow":"حجز سريع","book.title":"احجزي موعدك الآن","book.sub":"اختاري الخدمة والموعد المناسب وسيتم تحويلك مباشرة للواتساب لتأكيد الحجز",
-    "book.serviceLabel":"الخدمة","book.dayLabel":"التاريخ","book.timeLabel":"الوقت","book.submit":"إتمام الحجز عبر واتساب",
+    "book.eyebrow":"حجز سريع","book.title":"احجز موعدك الآن","book.sub":"اختاري الخدمة والموعد المناسب وسيتم تحويلك مباشرة للواتساب لتأكيد الحجز",
+    "book.categoryLabel":"القسم","book.serviceLabel":"الخدمة","book.dayLabel":"التاريخ","book.timeLabel":"الوقت","book.submit":"إتمام الحجز عبر واتساب",
     "book.priceLabel":"السعر","book.customTimePlaceholder":"حددي الوقت المفضل",
     "book.timeCustomOption":"وقت آخر (حددي في الحقل)",
     "info.locationTitle":"الموقع","info.locationValue":"القاهرة، مصر — يتم تأكيد العنوان بالتفصيل عبر واتساب",
     "info.hoursTitle":"ساعات العمل","info.whatsappTitle":"تواصل مباشر",
-    "footer.tagline":"عنايتك بشرتك، أولويتنا","footer.cv":"السيرة الذاتية",
+    "footer.tagline":"العناية بصحتك وجمالك أولويتنا","footer.cv":"السيرة الذاتية",
     "dash.back":"رجوع للموقع","dash.title":"لوحة التحكم","dash.addNew":"+ إضافة خدمة جديدة","dash.editSettings":"تعديل الموقع والمواعيد",
     "dash.statServices":"عدد الخدمات","dash.statCases":"حالة ناجحة","dash.statRating":"متوسط التقييم","dash.statMode":"وضع البيانات",
     "dash.listTitle":"قائمة الخدمات","dash.colName":"الاسم","dash.colPrice":"السعر","dash.colDuration":"المدة",
@@ -117,25 +116,24 @@ const STRINGS = {
     "brand":"Heathy Glow Center",
     "doctor.name":"Dr. Naglaa Ibrahim Elsayed",
     "nav.dashboard":"Dashboard","nav.book":"Book Now",
-    "hero.badge":"Your skin's glow starts here",
-    "hero.title":"Your Skin's Glow ","hero.titleAccent":"Starts With Us",
-    "hero.lead":"Heathy Glow Center for skincare and beauty offers cosmetic and therapeutic sessions with the highest sterilization standards, certified devices and a specialized team.",
+    "hero.heading":"Your True Beauty Starts From Within.. Welcome to Healthy Glow",
+    "hero.bodyP1":"At Heathy Glow Center, we don't just offer cosmetic sessions—we provide truly integrated care. Backed by certified medical and training expertise combining clinical nutrition, skin sciences, and physical fitness, our programs are designed to help you reach a healthier, more radiant version of yourself.",
+    "hero.bodyP2":"We use the latest certified devices and the highest sterilization standards, offering tailored plans (nutrition, skincare, or body sculpting & slimming) under specialist supervision to ensure your health and beauty.",
     "hero.ctaPrimary":"Book Your Free Consultation","hero.ctaGhost":"Explore Our Services",
     "hero.yearsLabel":"Years of Experience","hero.casesLabel":"Successful Cases","hero.ratingLabel":"Client Rating",
     "pill.sterile":"Full Sterilization","pill.devices":"Certified Devices","pill.consult":"Initial Consultation",
-    "services.eyebrow":"Our Services","services.title":"Skincare & Beauty Services","services.sub":"Choose the right service for your skin and complete your booking in minutes",
     "ba.eyebrow":"Real Results","ba.title":"Before & After",
     "ba.before":"Before","ba.after":"After","ba.case1":"Skin brightening & tone evening","ba.case2":"Radiance & skin firming",
     "cred.eyebrow":"Trust","cred.title":"Credentials & Achievements",
     "cred.years":"Years of Experience","cred.cases":"Successful Cases","cred.rating":"Rating out of 5","cred.sterile":"Full Sterilization",
     "cred.cert1":"Certified in aesthetic medicine & dermatology","cred.cert2":"Member of the beauty & skincare association","cred.cert3":"Advanced training on modern cosmetic devices",
-    "book.eyebrow":"Quick Booking","book.title":"Book Your Appointment","book.sub":"Pick the service and time that suits you — you'll be redirected to WhatsApp to confirm",
-    "book.serviceLabel":"Service","book.dayLabel":"Date","book.timeLabel":"Time","book.submit":"Confirm Booking via WhatsApp",
+    "book.eyebrow":"Quick Booking","book.title":"Book Your Appointment Now","book.sub":"Pick the service and time that suits you — you'll be redirected to WhatsApp to confirm",
+    "book.categoryLabel":"Category","book.serviceLabel":"Service","book.dayLabel":"Date","book.timeLabel":"Time","book.submit":"Confirm Booking via WhatsApp",
     "book.priceLabel":"Price","book.customTimePlaceholder":"Specify your preferred time",
     "book.timeCustomOption":"Other time (specify below)",
     "info.locationTitle":"Location","info.locationValue":"Cairo, Egypt — full address confirmed via WhatsApp",
     "info.hoursTitle":"Working Hours","info.whatsappTitle":"Direct Contact",
-    "footer.tagline":"Your skin care, our priority","footer.cv":"CV",
+    "footer.tagline":"Caring for Your Health & Beauty is Our Priority","footer.cv":"CV",
     "dash.back":"Back to site","dash.title":"Dashboard","dash.addNew":"+ Add New Service","dash.editSettings":"Edit Location & Hours",
     "dash.statServices":"Total Services","dash.statCases":"Successful Cases","dash.statRating":"Average Rating","dash.statMode":"Data Mode",
     "dash.listTitle":"Services List","dash.colName":"Name","dash.colPrice":"Price","dash.colDuration":"Duration",
@@ -400,7 +398,7 @@ function applyLang(){
   renderInfoBox();
   renderBeforeAfter();
   renderTrustFront();
-  renderCertMarquee();
+  renderCertCarousel();
   renderBaDashboard();
   renderCertDashboard();
 }
@@ -483,23 +481,62 @@ function renderServices(){
 function selectService(id){
   state.selectedServiceId = id;
   renderServices();
-  const sel = document.getElementById('bookService');
-  if(sel) sel.value = id;
-  renderPriceSummary();
+  const svc = state.services.find(s=>s.id===id);
+  const catSel = document.getElementById('bookCategory');
+  if(svc && catSel) catSel.value = svc.categoryId;
+  renderBookServiceOptions();
 }
 
 /* ===================== booking options ===================== */
-function renderBookingOptions(){
+function renderBookCategoryOptions(){
+  const catSel = document.getElementById('bookCategory');
+  const prev = catSel.value;
+  catSel.innerHTML = '';
+  state.categories.forEach(cat=>{
+    const opt = document.createElement('option');
+    opt.value = cat.id;
+    opt.textContent = lang==='ar' ? cat.name_ar : cat.name_en;
+    catSel.appendChild(opt);
+  });
+  if(prev && state.categories.some(c=>c.id===prev)) catSel.value = prev;
+  catSel.onchange = ()=>{
+    state.selectedServiceId = null;
+    renderBookServiceOptions();
+    renderServices();
+  };
+}
+
+function renderBookServiceOptions(){
+  const catSel = document.getElementById('bookCategory');
   const svcSel = document.getElementById('bookService');
+  let activeCategoryId = catSel.value;
+  if(!activeCategoryId){
+    const svc = state.selectedServiceId ? state.services.find(s=>s.id===state.selectedServiceId) : null;
+    activeCategoryId = svc ? svc.categoryId : (state.categories[0] && state.categories[0].id);
+    if(activeCategoryId) catSel.value = activeCategoryId;
+  }
   svcSel.innerHTML = '';
-  state.services.forEach(svc=>{
+  state.services.filter(s=>s.categoryId===activeCategoryId).forEach(svc=>{
     const opt = document.createElement('option');
     opt.value = svc.id;
     opt.textContent = lang==='ar' ? svc.name_ar : svc.name_en;
     svcSel.appendChild(opt);
   });
-  if(state.selectedServiceId) svcSel.value = state.selectedServiceId;
+  if(state.selectedServiceId && Array.from(svcSel.options).some(o=>o.value===state.selectedServiceId)){
+    svcSel.value = state.selectedServiceId;
+  } else if(svcSel.options.length){
+    svcSel.selectedIndex = 0;
+    state.selectedServiceId = svcSel.value;
+  } else {
+    state.selectedServiceId = null;
+  }
   svcSel.onchange = ()=>{ state.selectedServiceId = svcSel.value; renderServices(); renderPriceSummary(); };
+  renderPriceSummary();
+}
+
+function renderBookingOptions(){
+  renderBookCategoryOptions();
+  renderBookServiceOptions();
 
   const dateInput = document.getElementById('bookDate');
   const todayStr = new Date().toISOString().slice(0,10);
@@ -626,29 +663,72 @@ function renderTrustFront(){
   if(rEl && document.activeElement !== rEl) rEl.value = trust.rating;
 }
 
-function renderCertMarquee(){
+function renderCertCarousel(){
   const track = document.getElementById('certTrack');
   if(!track) return;
   track.innerHTML = '';
-  if(!state.certificates.length) return;
-
-  const buildCard = (c)=>{
+  state.certificates.forEach((c, idx)=>{
     const title = lang==='ar' ? c.title_ar : c.title_en;
-    const issuer = lang==='ar' ? c.issuer_ar : c.issuer_en;
     const card = document.createElement('div');
     card.className = 'cert-card-lg';
     const thumb = c.imageUrl
       ? `<img src="${escapeHtml(c.imageUrl)}" alt="">`
       : `<div class="cert-icon-lg">🎓</div>`;
-    card.innerHTML = `${thumb}<b>${escapeHtml(title||'')}</b>${issuer?`<small>${escapeHtml(issuer)}</small>`:''}`;
-    return card;
-  };
+    card.innerHTML = `<div class="cert-card-img">${thumb}</div><b>${escapeHtml(title||'')}</b>`;
+    card.addEventListener('click', ()=>openCertLightbox(idx));
+    track.appendChild(card);
+  });
+}
 
-  // duplicate the set enough times to both loop seamlessly and fill wide screens
-  const repeats = state.certificates.length < 4 ? 4 : 2;
-  for(let i=0;i<repeats;i++){
-    state.certificates.forEach(c=>track.appendChild(buildCard(c)));
-  }
+function scrollCertCarousel(dir){
+  const viewport = document.getElementById('certViewport');
+  if(!viewport) return;
+  const card = viewport.querySelector('.cert-card-lg');
+  const step = card ? card.getBoundingClientRect().width + 22 : 300;
+  viewport.scrollBy({left: dir * step * (lang==='ar' ? -1 : 1), behavior:'smooth'});
+}
+
+/* ---- certificate fullscreen lightbox viewer ---- */
+let certLightboxIndex = 0;
+function openCertLightbox(index){
+  if(!state.certificates.length) return;
+  certLightboxIndex = index;
+  const overlay = document.createElement('div');
+  overlay.className = 'lightbox-overlay';
+  overlay.id = 'certLightboxOverlay';
+  overlay.innerHTML = `
+    <button class="lightbox-close" id="lightboxCloseBtn" aria-label="${t('modal.close')}">&times;</button>
+    <button class="lightbox-arrow lightbox-arrow-prev" id="lightboxPrevBtn" aria-label="Previous">&lsaquo;</button>
+    <div class="lightbox-body">
+      <img id="lightboxImg" src="" alt="">
+      <div class="lightbox-caption" id="lightboxCaption"></div>
+    </div>
+    <button class="lightbox-arrow lightbox-arrow-next" id="lightboxNextBtn" aria-label="Next">&rsaquo;</button>`;
+  document.body.appendChild(overlay);
+
+  const renderCurrent = ()=>{
+    const c = state.certificates[certLightboxIndex];
+    const title = lang==='ar' ? c.title_ar : c.title_en;
+    document.getElementById('lightboxImg').src = c.imageUrl || PLACEHOLDER_BA_IMG;
+    document.getElementById('lightboxCaption').textContent = title || '';
+  };
+  renderCurrent();
+
+  document.getElementById('lightboxCloseBtn').addEventListener('click', closeCertLightbox);
+  document.getElementById('lightboxPrevBtn').addEventListener('click', ()=>{
+    certLightboxIndex = (certLightboxIndex - 1 + state.certificates.length) % state.certificates.length;
+    renderCurrent();
+  });
+  document.getElementById('lightboxNextBtn').addEventListener('click', ()=>{
+    certLightboxIndex = (certLightboxIndex + 1) % state.certificates.length;
+    renderCurrent();
+  });
+  overlay.addEventListener('click', (e)=>{ if(e.target===overlay) closeCertLightbox(); });
+}
+
+function closeCertLightbox(){
+  const overlay = document.getElementById('certLightboxOverlay');
+  if(overlay) overlay.remove();
 }
 
 /* ===================== dashboard ===================== */
@@ -1004,7 +1084,7 @@ async function loadCertificates(){
     const cached = localStorage.getItem('hgc_certificates');
     state.certificates = cached ? JSON.parse(cached) : DEFAULT_CERTIFICATES.slice();
   }
-  renderCertMarquee();
+  renderCertCarousel();
   renderCertDashboard();
 }
 
@@ -1599,6 +1679,8 @@ function bindEvents(){
   document.getElementById('dashAddCertBtn').addEventListener('click', ()=>openCertModal(null));
   document.getElementById('dashSaveTrustBtn').addEventListener('click', saveTrust);
   document.getElementById('dashSaveGithubBtn').addEventListener('click', saveGithubToken);
+  document.getElementById('certPrevBtn').addEventListener('click', ()=>scrollCertCarousel(-1));
+  document.getElementById('certNextBtn').addEventListener('click', ()=>scrollCertCarousel(1));
   document.getElementById('bookNavBtn').addEventListener('click', scrollToBooking);
   document.getElementById('heroBookBtn').addEventListener('click', scrollToBooking);
   document.getElementById('heroServicesBtn').addEventListener('click', scrollToServices);
