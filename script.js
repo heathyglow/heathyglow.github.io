@@ -371,6 +371,14 @@ function escapeHtml(s){
   return String(s).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 }
 
+/* Legacy/local-fallback ids (e.g. "cert_1", "ba_1", "cat_default",
+   timestamps) are never valid Postgres uuids. Any id reaching Supabase
+   must pass this check, or an update()/delete().eq('id', id) call
+   throws 22P02 "invalid input syntax for type uuid". */
+function isValidUuid(id){
+  return typeof id === 'string' && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id);
+}
+
 function discountedPrice(svc){
   const d = Number(svc.discount) || 0;
   if(d <= 0) return svc.price;
@@ -1261,15 +1269,18 @@ async function saveService(){
   };
   if(state.uploadedImageDataUrl) data.imageUrl = state.uploadedImageDataUrl;
 
-  if(state.editingServiceId){
-    const idx = state.services.findIndex(s=>s.id===state.editingServiceId);
+  const editingId = state.editingServiceId;
+  const isRealEdit = editingId && isValidUuid(editingId);
+
+  if(isRealEdit){
+    const idx = state.services.findIndex(s=>s.id===editingId);
     if(state.dataMode === 'supabase' && sbClient){
       const { error } = await sbClient.from('services').update({
         category_id:data.categoryId, name_ar:data.name_ar, name_en:data.name_en, desc_ar:data.desc_ar, desc_en:data.desc_en,
         details_ar:data.details_ar, details_en:data.details_en,
         price:data.price, discount:data.discount, duration_ar:data.duration_ar, duration_en:data.duration_en,
         image_url:data.imageUrl || (idx>-1 ? state.services[idx].imageUrl : null) || null
-      }).eq('id', state.editingServiceId);
+      }).eq('id', editingId);
       if(error){
         console.error('Supabase service update failed:', error);
         showToast(t('toast.cloudSaveFailed'));
@@ -1278,6 +1289,8 @@ async function saveService(){
     }
     if(idx>-1) state.services[idx] = {...state.services[idx], ...data};
   } else {
+    // New item, or editing a legacy non-uuid fallback/demo item: insert
+    // fresh (never send the invalid id to Supabase).
     let newSvc;
     if(state.dataMode === 'supabase' && sbClient){
       const { data: inserted, error } = await sbClient.from('services').insert({
@@ -1295,7 +1308,12 @@ async function saveService(){
     } else {
       newSvc = {id: 's_' + Date.now(), ...data};
     }
-    state.services.push(newSvc);
+    if(editingId){
+      const idx = state.services.findIndex(s=>s.id===editingId);
+      if(idx>-1) state.services[idx] = newSvc; else state.services.push(newSvc);
+    } else {
+      state.services.push(newSvc);
+    }
   }
   persistLocal();
   closeServiceModal();
@@ -1304,7 +1322,7 @@ async function saveService(){
 }
 
 async function deleteService(id){
-  if(state.dataMode === 'supabase' && sbClient){
+  if(state.dataMode === 'supabase' && sbClient && isValidUuid(id)){
     const { error } = await sbClient.from('services').delete().eq('id', id);
     if(error){
       console.error('Supabase service delete failed:', error);
@@ -1362,18 +1380,24 @@ async function saveCategory(){
     desc_en: document.getElementById('cat_desc_en').value.trim()
   };
 
-  if(state.editingCategoryId){
+  const editingId = state.editingCategoryId;
+  const isRealEdit = editingId && isValidUuid(editingId);
+
+  if(isRealEdit){
     if(state.dataMode === 'supabase' && sbClient){
-      const { error } = await sbClient.from('categories').update(data).eq('id', state.editingCategoryId);
+      const { error } = await sbClient.from('categories').update(data).eq('id', editingId);
       if(error){
         console.error('Supabase category update failed:', error);
         showToast(t('toast.cloudSaveFailed'));
         return;
       }
     }
-    const idx = state.categories.findIndex(c=>c.id===state.editingCategoryId);
+    const idx = state.categories.findIndex(c=>c.id===editingId);
     if(idx>-1) state.categories[idx] = {...state.categories[idx], ...data};
   } else {
+    // New item, or editing a legacy non-uuid fallback/demo item: insert
+    // fresh (never send the invalid id to Supabase) and let it assign
+    // a real uuid, then swap the legacy row for the real one.
     let newCat;
     if(state.dataMode === 'supabase' && sbClient){
       const { data: inserted, error } = await sbClient.from('categories').insert(data).select().single();
@@ -1386,7 +1410,12 @@ async function saveCategory(){
     } else {
       newCat = {id: 'cat_' + Date.now(), ...data};
     }
-    state.categories.push(newCat);
+    if(editingId){
+      const idx = state.categories.findIndex(c=>c.id===editingId);
+      if(idx>-1) state.categories[idx] = newCat; else state.categories.push(newCat);
+    } else {
+      state.categories.push(newCat);
+    }
   }
   persistCategoriesLocal();
   closeCategoryModal();
@@ -1398,7 +1427,7 @@ async function deleteCategory(id){
   if(state.categories.length <= 1){ showToast(t('toast.categoryLastOne')); return; }
   const hasServices = state.services.some(s=>s.categoryId===id);
   if(hasServices){ showToast(t('toast.categoryHasServices')); return; }
-  if(state.dataMode === 'supabase' && sbClient){
+  if(state.dataMode === 'supabase' && sbClient && isValidUuid(id)){
     const { error } = await sbClient.from('categories').delete().eq('id', id);
     if(error){
       console.error('Supabase category delete failed:', error);
@@ -1493,14 +1522,17 @@ async function saveBa(){
   if(state.uploadedBeforeUrl) data.beforeUrl = state.uploadedBeforeUrl;
   if(state.uploadedAfterUrl) data.afterUrl = state.uploadedAfterUrl;
 
-  if(state.editingBaId){
-    const idx = state.baResults.findIndex(x=>x.id===state.editingBaId);
+  const editingId = state.editingBaId;
+  const isRealEdit = editingId && isValidUuid(editingId);
+
+  if(isRealEdit){
+    const idx = state.baResults.findIndex(x=>x.id===editingId);
     if(state.dataMode === 'supabase' && sbClient){
       const { error } = await sbClient.from('before_after').update({
         title_ar:data.title_ar, title_en:data.title_en,
         before_url:data.beforeUrl || (idx>-1 ? state.baResults[idx].beforeUrl : null) || null,
         after_url:data.afterUrl || (idx>-1 ? state.baResults[idx].afterUrl : null) || null
-      }).eq('id', state.editingBaId);
+      }).eq('id', editingId);
       if(error){
         console.error('Supabase before/after update failed:', error);
         showToast(t('toast.cloudSaveFailed'));
@@ -1509,6 +1541,8 @@ async function saveBa(){
     }
     if(idx>-1) state.baResults[idx] = {...state.baResults[idx], ...data};
   } else {
+    // New item, or editing a legacy non-uuid fallback/demo item: insert
+    // fresh (never send the invalid id to Supabase).
     let newItem;
     if(state.dataMode === 'supabase' && sbClient){
       const { data: inserted, error } = await sbClient.from('before_after').insert({
@@ -1524,7 +1558,12 @@ async function saveBa(){
     } else {
       newItem = {id: 'ba_' + Date.now(), ...data};
     }
-    state.baResults.push(newItem);
+    if(editingId){
+      const idx = state.baResults.findIndex(x=>x.id===editingId);
+      if(idx>-1) state.baResults[idx] = newItem; else state.baResults.push(newItem);
+    } else {
+      state.baResults.push(newItem);
+    }
   }
   persistBaLocal();
   closeBaModal();
@@ -1533,7 +1572,7 @@ async function saveBa(){
 }
 
 async function deleteBa(id){
-  if(state.dataMode === 'supabase' && sbClient){
+  if(state.dataMode === 'supabase' && sbClient && isValidUuid(id)){
     const { error } = await sbClient.from('before_after').delete().eq('id', id);
     if(error){
       console.error('Supabase before/after delete failed:', error);
@@ -1618,13 +1657,16 @@ async function saveCert(){
   };
   if(state.uploadedCertUrl) data.imageUrl = state.uploadedCertUrl;
 
-  if(state.editingCertId){
-    const idx = state.certificates.findIndex(x=>x.id===state.editingCertId);
+  const editingId = state.editingCertId;
+  const isRealEdit = editingId && isValidUuid(editingId);
+
+  if(isRealEdit){
+    const idx = state.certificates.findIndex(x=>x.id===editingId);
     if(state.dataMode === 'supabase' && sbClient){
       const { error } = await sbClient.from('certificates').update({
         title_ar:data.title_ar, title_en:data.title_en, issuer_ar:data.issuer_ar, issuer_en:data.issuer_en,
         image_url:data.imageUrl || (idx>-1 ? state.certificates[idx].imageUrl : null) || null
-      }).eq('id', state.editingCertId);
+      }).eq('id', editingId);
       if(error){
         console.error('Supabase certificate update failed:', error);
         showToast(t('toast.cloudSaveFailed'));
@@ -1633,6 +1675,8 @@ async function saveCert(){
     }
     if(idx>-1) state.certificates[idx] = {...state.certificates[idx], ...data};
   } else {
+    // New item, or editing a legacy non-uuid fallback/demo item: insert
+    // fresh (never send the invalid id to Supabase).
     let newItem;
     if(state.dataMode === 'supabase' && sbClient){
       const { data: inserted, error } = await sbClient.from('certificates').insert({
@@ -1648,7 +1692,12 @@ async function saveCert(){
     } else {
       newItem = {id: 'cert_' + Date.now(), ...data};
     }
-    state.certificates.push(newItem);
+    if(editingId){
+      const idx = state.certificates.findIndex(x=>x.id===editingId);
+      if(idx>-1) state.certificates[idx] = newItem; else state.certificates.push(newItem);
+    } else {
+      state.certificates.push(newItem);
+    }
   }
   persistCertLocal();
   closeCertModal();
@@ -1657,7 +1706,7 @@ async function saveCert(){
 }
 
 async function deleteCert(id){
-  if(state.dataMode === 'supabase' && sbClient){
+  if(state.dataMode === 'supabase' && sbClient && isValidUuid(id)){
     const { error } = await sbClient.from('certificates').delete().eq('id', id);
     if(error){
       console.error('Supabase certificate delete failed:', error);
