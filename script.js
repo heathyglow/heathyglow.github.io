@@ -7,8 +7,8 @@
 const CONFIG = {
   // Fill both to enable Supabase persistence (shared across all visitors).
   // Leave empty to use localStorage only (works per-browser, no backend).
-  SUPABASE_URL: "",
-  SUPABASE_ANON_KEY: "",
+  SUPABASE_URL: "https://ypnxafiqnowbhwciwwvp.supabase.co",
+  SUPABASE_ANON_KEY: "sb_publishable_yrEN0ZkWVrWrNDTMg8cMDg_KuT2xZgU",
 
   WHATSAPP_NUMBER: "201094875424",
   ADMIN_PASSCODE: "00000",
@@ -68,7 +68,8 @@ const STRINGS = {
     "dash.listTitle":"قائمة الخدمات","dash.colName":"الاسم","dash.colPrice":"السعر","dash.colDuration":"المدة",
     "modal.addTitle":"إضافة خدمة جديدة","modal.editTitle":"تعديل الخدمة",
     "modal.nameAr":"اسم الخدمة (عربي)","modal.nameEn":"اسم الخدمة (إنجليزي)",
-    "modal.descAr":"وصف مختصر (عربي)","modal.descEn":"وصف مختصر (إنجليزي)",
+    "modal.descAr":"ملخص قصير للبطاقة (عربي)","modal.descEn":"ملخص قصير للبطاقة (إنجليزي)",
+    "modal.detailsAr":"المقال التفصيلي الكامل (عربي)","modal.detailsEn":"المقال التفصيلي الكامل (إنجليزي)",
     "modal.price":"السعر الأساسي (جنيه)","modal.duration":"المدة (مثال: 45 دقيقة)","modal.discount":"نسبة الخصم % (1-100، اتركي فارغًا لعدم وجود خصم)",
     "modal.upload":"رفع صورة الخدمة — سيتم ضغطها تلقائيًا (WebP)",
     "modal.category":"التصنيف",
@@ -139,7 +140,8 @@ const STRINGS = {
     "dash.listTitle":"Services List","dash.colName":"Name","dash.colPrice":"Price","dash.colDuration":"Duration",
     "modal.addTitle":"Add New Service","modal.editTitle":"Edit Service",
     "modal.nameAr":"Service name (Arabic)","modal.nameEn":"Service name (English)",
-    "modal.descAr":"Short description (Arabic)","modal.descEn":"Short description (English)",
+    "modal.descAr":"Short card summary (Arabic)","modal.descEn":"Short card summary (English)",
+    "modal.detailsAr":"Full detailed article (Arabic)","modal.detailsEn":"Full detailed article (English)",
     "modal.price":"Base price (EGP)","modal.duration":"Duration (e.g. 45 min)","modal.discount":"Discount % (1-100, leave blank for none)",
     "modal.upload":"Upload service image — auto-compressed (WebP)",
     "modal.category":"Category",
@@ -216,12 +218,12 @@ const DEFAULT_CATEGORIES = [
 ];
 
 const DEFAULT_SERVICES = [
-  {id:'d1', categoryId:'cat_default', name_ar:'تنظيف بشرة عميق', name_en:'Deep Facial Cleansing', desc_ar:'تنظيف وتقشير لبشرة نضرة وخالية من الشوائب', desc_en:'Deep cleansing & exfoliation for fresh, clear skin', price:450, discount:0, duration_ar:'45 دقيقة', duration_en:'45 min'},
-  {id:'d2', categoryId:'cat_default', name_ar:'هيدرافيشل', name_en:'HydraFacial', desc_ar:'ترطيب وتجديد الخلايا بتقنية الهيدرافيشل الحديثة', desc_en:'Hydration & cell renewal with modern HydraFacial tech', price:900, discount:10, duration_ar:'60 دقيقة', duration_en:'60 min'},
-  {id:'d3', categoryId:'cat_default', name_ar:'تقشير كيميائي', name_en:'Chemical Peel', desc_ar:'تفتيح وتوحيد لون البشرة وتقليل التصبغات', desc_en:'Brightening, even tone & pigmentation reduction', price:600, discount:0, duration_ar:'30 دقيقة', duration_en:'30 min'},
-  {id:'d4', categoryId:'cat_default', name_ar:'شد البشرة بالراديو فريكونسي', name_en:'RF Skin Tightening', desc_ar:'شد وتجديد نضارة البشرة دون جراحة', desc_en:'Non-surgical skin tightening & rejuvenation', price:1200, discount:15, duration_ar:'50 دقيقة', duration_en:'50 min'},
-  {id:'d5', categoryId:'cat_default', name_ar:'ميزوثيرابي للوجه', name_en:'Facial Mesotherapy', desc_ar:'تغذية البشرة بالفيتامينات لإشراقة فورية', desc_en:'Vitamin infusion for instant skin radiance', price:750, discount:0, duration_ar:'40 دقيقة', duration_en:'40 min'},
-  {id:'d6', categoryId:'cat_default', name_ar:'جلسة نضارة بالليزر', name_en:'Laser Glow Session', desc_ar:'تحسين ملمس البشرة ومعالجة آثار الحبوب', desc_en:'Improves skin texture and treats acne marks', price:1000, discount:0, duration_ar:'55 دقيقة', duration_en:'55 min'}
+  {id:'d1', categoryId:'cat_default', name_ar:'تنظيف بشرة عميق', name_en:'Deep Facial Cleansing', desc_ar:'تنظيف وتقشير لبشرة نضرة وخالية من الشوائب', desc_en:'Deep cleansing & exfoliation for fresh, clear skin', details_ar:'', details_en:'', price:450, discount:0, duration_ar:'45 دقيقة', duration_en:'45 min'},
+  {id:'d2', categoryId:'cat_default', name_ar:'هيدرافيشل', name_en:'HydraFacial', desc_ar:'ترطيب وتجديد الخلايا بتقنية الهيدرافيشل الحديثة', desc_en:'Hydration & cell renewal with modern HydraFacial tech', details_ar:'', details_en:'', price:900, discount:10, duration_ar:'60 دقيقة', duration_en:'60 min'},
+  {id:'d3', categoryId:'cat_default', name_ar:'تقشير كيميائي', name_en:'Chemical Peel', desc_ar:'تفتيح وتوحيد لون البشرة وتقليل التصبغات', desc_en:'Brightening, even tone & pigmentation reduction', details_ar:'', details_en:'', price:600, discount:0, duration_ar:'30 دقيقة', duration_en:'30 min'},
+  {id:'d4', categoryId:'cat_default', name_ar:'شد البشرة بالراديو فريكونسي', name_en:'RF Skin Tightening', desc_ar:'شد وتجديد نضارة البشرة دون جراحة', desc_en:'Non-surgical skin tightening & rejuvenation', details_ar:'', details_en:'', price:1200, discount:15, duration_ar:'50 دقيقة', duration_en:'50 min'},
+  {id:'d5', categoryId:'cat_default', name_ar:'ميزوثيرابي للوجه', name_en:'Facial Mesotherapy', desc_ar:'تغذية البشرة بالفيتامينات لإشراقة فورية', desc_en:'Vitamin infusion for instant skin radiance', details_ar:'', details_en:'', price:750, discount:0, duration_ar:'40 دقيقة', duration_en:'40 min'},
+  {id:'d6', categoryId:'cat_default', name_ar:'جلسة نضارة بالليزر', name_en:'Laser Glow Session', desc_ar:'تحسين ملمس البشرة ومعالجة آثار الحبوب', desc_en:'Improves skin texture and treats acne marks', details_ar:'', details_en:'', price:1000, discount:0, duration_ar:'55 دقيقة', duration_en:'55 min'}
 ];
 
 /* Seed before/after results — illustrative placeholders until real,
@@ -428,7 +430,7 @@ function buildServiceCard(svc){
   const hasDiscount = final < svc.price;
   const card = document.createElement('div');
   card.className = 'svc-card' + (state.selectedServiceId===svc.id ? ' selected':'');
-  card.addEventListener('click', ()=>selectService(svc.id));
+  card.addEventListener('click', ()=>openServiceDetailModal(svc.id));
   const currency = lang==='ar' ? 'ج.م' : 'EGP';
   card.innerHTML = `
     <img class="svc-thumb" src="${escapeHtml(svc.imageUrl || PLACEHOLDER_IMG)}" alt="">
@@ -478,13 +480,60 @@ function renderServices(){
   }
 }
 
-function selectService(id){
+function chooseServiceForBooking(id){
   state.selectedServiceId = id;
   renderServices();
   const svc = state.services.find(s=>s.id===id);
   const catSel = document.getElementById('bookCategory');
   if(svc && catSel) catSel.value = svc.categoryId;
   renderBookServiceOptions();
+  scrollToBooking();
+}
+
+/* ---- service detail "mini-article" modal ---- */
+function openServiceDetailModal(id){
+  const svc = state.services.find(s=>s.id===id);
+  if(!svc) return;
+  const cat = state.categories.find(c=>c.id===svc.categoryId);
+  const name = lang==='ar' ? svc.name_ar : svc.name_en;
+  const catName = cat ? (lang==='ar' ? cat.name_ar : cat.name_en) : '';
+  const duration = lang==='ar' ? svc.duration_ar : svc.duration_en;
+  const details = (lang==='ar' ? svc.details_ar : svc.details_en) || '';
+  const shortDesc = lang==='ar' ? svc.desc_ar : svc.desc_en;
+  const final = discountedPrice(svc);
+  const hasDiscount = final < svc.price;
+  const currency = lang==='ar' ? 'ج.م' : 'EGP';
+
+  const paragraphs = details.trim()
+    ? details.split(/\n+/).filter(p=>p.trim()).map(p=>`<p>${escapeHtml(p)}</p>`).join('')
+    : `<p>${escapeHtml(shortDesc||'')}</p>`;
+
+  const overlay = document.createElement('div');
+  overlay.className = 'modal-overlay';
+  overlay.id = 'svcDetailOverlay';
+  overlay.innerHTML = `
+    <div class="modal modal-wide svc-detail-modal">
+      <img class="svc-detail-img" src="${escapeHtml(svc.imageUrl || PLACEHOLDER_IMG)}" alt="">
+      ${catName ? `<span class="svc-detail-badge">${escapeHtml(catName)}</span>` : ''}
+      <h3>${escapeHtml(name||'')}</h3>
+      <div class="svc-detail-meta">
+        <span class="svc-price">${final} ${currency}</span>
+        ${hasDiscount ? `<span class="svc-price-original">${svc.price} ${currency}</span><span class="svc-discount-badge">-${svc.discount}%</span>` : ''}
+        <span class="svc-duration">${escapeHtml(duration||'')}</span>
+      </div>
+      <div class="svc-detail-article">${paragraphs}</div>
+      <div class="modal-actions">
+        <button class="btn-cancel" id="svcDetailCloseBtn">${t('modal.close')}</button>
+        <button class="btn-save" id="svcDetailBookBtn">${t('book.title')}</button>
+      </div>
+    </div>`;
+  document.body.appendChild(overlay);
+  document.getElementById('svcDetailCloseBtn').addEventListener('click', ()=>overlay.remove());
+  document.getElementById('svcDetailBookBtn').addEventListener('click', ()=>{
+    overlay.remove();
+    chooseServiceForBooking(svc.id);
+  });
+  overlay.addEventListener('click', (e)=>{ if(e.target===overlay) overlay.remove(); });
 }
 
 /* ===================== booking options ===================== */
@@ -845,7 +894,7 @@ function openServiceModal(serviceId, presetCategoryId){
   overlay.className = 'modal-overlay';
   overlay.id = 'svcModalOverlay';
   overlay.innerHTML = `
-    <div class="modal">
+    <div class="modal modal-wide">
       <h3>${svc ? t('modal.editTitle') : t('modal.addTitle')}</h3>
       <div class="upload-box" id="uploadBox">
         <img src="${escapeHtml((svc && svc.imageUrl) || PLACEHOLDER_IMG)}" id="uploadPreview"><br>
@@ -861,6 +910,8 @@ function openServiceModal(serviceId, presetCategoryId){
       <div class="field"><label>${t('modal.nameEn')}</label><input id="f_name_en" value="${svc?escapeHtml(svc.name_en||''):''}"></div>
       <div class="field"><label>${t('modal.descAr')}</label><input id="f_desc_ar" value="${svc?escapeHtml(svc.desc_ar||''):''}"></div>
       <div class="field"><label>${t('modal.descEn')}</label><input id="f_desc_en" value="${svc?escapeHtml(svc.desc_en||''):''}"></div>
+      <div class="field"><label>${t('modal.detailsAr')}</label><textarea id="f_details_ar" rows="5">${svc?escapeHtml(svc.details_ar||''):''}</textarea></div>
+      <div class="field"><label>${t('modal.detailsEn')}</label><textarea id="f_details_en" rows="5">${svc?escapeHtml(svc.details_en||''):''}</textarea></div>
       <div class="discount-row">
         <div class="field"><label>${t('modal.price')}</label><input id="f_price" type="number" min="0" value="${svc?svc.price:''}"></div>
         <div class="field"><label>${t('modal.discount')}</label><input id="f_discount" type="number" min="1" max="100" value="${svc && svc.discount ? svc.discount:''}"></div>
@@ -889,7 +940,13 @@ function closeServiceModal(){
 }
 
 /* ---- client-side image resize + WebP compression ---- */
-function compressToWebp(file, maxDim, quality){
+/* Ultra-light client-side compression: resizes to at most maxDim on the
+   longer side, then re-encodes as WebP, stepping the quality down further
+   if the result is still large, so even multi-megabyte photos end up as
+   small, fast-loading files before upload. */
+function compressToWebp(file, maxDim = 1100, startQuality = 0.65){
+  const TARGET_BYTES = 300 * 1024; // ~300KB ultra-light target
+  const QUALITY_STEPS = [startQuality, 0.5, 0.35, 0.22];
   return new Promise((resolve, reject)=>{
     const img = new Image();
     const reader = new FileReader();
@@ -900,7 +957,20 @@ function compressToWebp(file, maxDim, quality){
       const canvas = document.createElement('canvas');
       canvas.width = w; canvas.height = h;
       canvas.getContext('2d').drawImage(img, 0, 0, w, h);
-      canvas.toBlob(blob=> blob ? resolve(blob) : reject('no blob'), 'image/webp', quality);
+
+      let step = 0;
+      const tryEncode = ()=>{
+        canvas.toBlob(blob=>{
+          if(!blob){ reject('no blob'); return; }
+          if(blob.size <= TARGET_BYTES || step >= QUALITY_STEPS.length - 1){
+            resolve(blob);
+          } else {
+            step++;
+            tryEncode();
+          }
+        }, 'image/webp', QUALITY_STEPS[step]);
+      };
+      tryEncode();
     };
     img.onerror = reject;
     img.src = reader.result; };
@@ -950,9 +1020,9 @@ async function uploadToGithub(blob, folder, filenameHint){
 async function resolveUploadedUrl(compressed, folder, filenameHint){
   if(state.dataMode === 'supabase' && supabase){
     const path = `${folder}/${Date.now()}-${filenameHint||'img'}.webp`;
-    const { error } = await supabase.storage.from('clinic-media').upload(path, compressed, {contentType:'image/webp', upsert:true});
+    const { error } = await supabase.storage.from('media').upload(path, compressed, {contentType:'image/webp', upsert:true});
     if(error) throw error;
-    const { data: pub } = supabase.storage.from('clinic-media').getPublicUrl(path);
+    const { data: pub } = supabase.storage.from('media').getPublicUrl(path);
     return pub.publicUrl;
   }
   try{
@@ -962,16 +1032,21 @@ async function resolveUploadedUrl(compressed, folder, filenameHint){
   return await blobToDataUrl(compressed);
 }
 
+function readyLabel(sizeBytes){
+  const kb = Math.max(1, Math.round(sizeBytes / 1024));
+  return (lang==='ar' ? `جاهز للحفظ ✓ (${kb} ك.ب)` : `Ready ✓ (${kb} KB)`);
+}
+
 async function handleImageUpload(e){
   const file = e.target.files[0];
   if(!file) return;
   const label = document.getElementById('uploadLabel');
   label.textContent = lang==='ar' ? 'جارِ المعالجة...' : 'Processing...';
   try{
-    const compressed = await compressToWebp(file, 640, 0.8);
+    const compressed = await compressToWebp(file);
     state.uploadedImageDataUrl = await resolveUploadedUrl(compressed, 'services', 'svc');
     document.getElementById('uploadPreview').src = state.uploadedImageDataUrl;
-    label.textContent = lang==='ar' ? 'جاهز للحفظ ✓' : 'Ready ✓';
+    label.textContent = readyLabel(compressed.size);
   }catch(err){
     label.textContent = lang==='ar' ? 'فشل رفع الصورة' : 'Upload failed';
   }
@@ -987,22 +1062,31 @@ function initSupabase(){
   }
 }
 
+/* Reads a localStorage cache, falling back to the given defaults. Used
+   whenever Supabase is unconfigured, offline, or errors on a request —
+   so visitors always see the last known content instead of a blank
+   or reset site. */
+function cacheOrDefault(key, defaults){
+  const cached = localStorage.getItem(key);
+  return cached ? JSON.parse(cached) : defaults.slice();
+}
+
 async function loadCategories(){
   if(state.categoriesLoaded) return;
   state.categoriesLoaded = true;
 
   if(state.dataMode === 'supabase' && supabase){
-    const { data, error } = await supabase.from('clinic_categories').select('*').order('created_at', {ascending:true});
-    if(!error && data && data.length){
-      state.categories = data.map(row=>({id:row.id, name_ar:row.name_ar, name_en:row.name_en, desc_ar:row.desc_ar, desc_en:row.desc_en}));
+    const { data, error } = await supabase.from('categories').select('*').order('created_at', {ascending:true});
+    if(error){
+      state.categories = cacheOrDefault('hgc_categories', DEFAULT_CATEGORIES);
     } else {
-      state.categories = DEFAULT_CATEGORIES.slice();
+      state.categories = (data && data.length) ? data.map(row=>({id:row.id, name_ar:row.name_ar, name_en:row.name_en, desc_ar:row.desc_ar, desc_en:row.desc_en})) : DEFAULT_CATEGORIES.slice();
     }
   } else {
-    const cached = localStorage.getItem('hgc_categories');
-    state.categories = cached ? JSON.parse(cached) : DEFAULT_CATEGORIES.slice();
+    state.categories = cacheOrDefault('hgc_categories', DEFAULT_CATEGORIES);
   }
   if(!state.categories.length) state.categories = DEFAULT_CATEGORIES.slice();
+  persistCategoriesLocal();
   applyLang();
 }
 
@@ -1010,23 +1094,26 @@ async function loadServices(){
   if(state.servicesLoaded) return; // guard against duplicate fetches on load
   state.servicesLoaded = true;
 
+  const mapRow = row=>({
+    id: row.id, categoryId: row.category_id || 'cat_default', name_ar: row.name_ar, name_en: row.name_en,
+    desc_ar: row.desc_ar, desc_en: row.desc_en, details_ar: row.details_ar || '', details_en: row.details_en || '',
+    price: row.price, discount: row.discount || 0,
+    duration_ar: row.duration_ar, duration_en: row.duration_en,
+    imageUrl: row.image_url
+  });
+
   if(state.dataMode === 'supabase' && supabase){
-    const { data, error } = await supabase.from('clinic_services').select('*').order('created_at', {ascending:true});
-    if(!error && data && data.length){
-      state.services = data.map(row=>({
-        id: row.id, categoryId: row.category_id || 'cat_default', name_ar: row.name_ar, name_en: row.name_en,
-        desc_ar: row.desc_ar, desc_en: row.desc_en, price: row.price, discount: row.discount || 0,
-        duration_ar: row.duration_ar, duration_en: row.duration_en,
-        imageUrl: row.image_url
-      }));
+    const { data, error } = await supabase.from('services').select('*').order('created_at', {ascending:true});
+    if(error){
+      state.services = cacheOrDefault('hgc_services', DEFAULT_SERVICES);
     } else {
-      state.services = DEFAULT_SERVICES.slice();
+      state.services = (data && data.length) ? data.map(mapRow) : DEFAULT_SERVICES.slice();
     }
   } else {
-    const cached = localStorage.getItem('hgc_services');
-    state.services = cached ? JSON.parse(cached) : DEFAULT_SERVICES.slice();
+    state.services = cacheOrDefault('hgc_services', DEFAULT_SERVICES);
   }
   if(state.services.length) state.selectedServiceId = state.services[0].id;
+  persistLocal();
   applyLang();
 }
 
@@ -1036,17 +1123,20 @@ async function loadSettings(){
 
   const fallback = {address: CONFIG.CLINIC_ADDRESS, mapsUrl: CONFIG.CLINIC_MAPS_URL, hours: JSON.parse(JSON.stringify(CONFIG.WORKING_HOURS))};
 
+  const cachedSettings = localStorage.getItem('hgc_settings');
+  const cachedOrFallback = cachedSettings ? JSON.parse(cachedSettings) : fallback;
+
   if(state.dataMode === 'supabase' && supabase){
-    const { data, error } = await supabase.from('clinic_settings').select('*').eq('id', 1).maybeSingle();
-    if(!error && data){
-      state.settings = {address: data.address || fallback.address, mapsUrl: data.maps_url || fallback.mapsUrl, hours: data.hours || fallback.hours};
+    const { data, error } = await supabase.from('settings').select('*').eq('id', 1).maybeSingle();
+    if(error){
+      state.settings = cachedOrFallback;
     } else {
-      state.settings = fallback;
+      state.settings = data ? {address: data.address || fallback.address, mapsUrl: data.maps_url || fallback.mapsUrl, hours: data.hours || fallback.hours} : fallback;
     }
   } else {
-    const cached = localStorage.getItem('hgc_settings');
-    state.settings = cached ? JSON.parse(cached) : fallback;
+    state.settings = cachedOrFallback;
   }
+  persistSettingsLocal();
   renderInfoBox();
 }
 
@@ -1055,16 +1145,16 @@ async function loadBaResults(){
   state.baLoaded = true;
 
   if(state.dataMode === 'supabase' && supabase){
-    const { data, error } = await supabase.from('clinic_ba_results').select('*').order('created_at', {ascending:true});
-    if(!error && data && data.length){
-      state.baResults = data.map(row=>({id:row.id, title_ar:row.title_ar, title_en:row.title_en, beforeUrl:row.before_url, afterUrl:row.after_url}));
+    const { data, error } = await supabase.from('before_after').select('*').order('created_at', {ascending:true});
+    if(error){
+      state.baResults = cacheOrDefault('hgc_ba_results', DEFAULT_BA_RESULTS);
     } else {
-      state.baResults = DEFAULT_BA_RESULTS.slice();
+      state.baResults = (data && data.length) ? data.map(row=>({id:row.id, title_ar:row.title_ar, title_en:row.title_en, beforeUrl:row.before_url, afterUrl:row.after_url})) : DEFAULT_BA_RESULTS.slice();
     }
   } else {
-    const cached = localStorage.getItem('hgc_ba_results');
-    state.baResults = cached ? JSON.parse(cached) : DEFAULT_BA_RESULTS.slice();
+    state.baResults = cacheOrDefault('hgc_ba_results', DEFAULT_BA_RESULTS);
   }
+  persistBaLocal();
   renderBeforeAfter();
   renderBaDashboard();
 }
@@ -1074,16 +1164,16 @@ async function loadCertificates(){
   state.certLoaded = true;
 
   if(state.dataMode === 'supabase' && supabase){
-    const { data, error } = await supabase.from('clinic_certificates').select('*').order('created_at', {ascending:true});
-    if(!error && data && data.length){
-      state.certificates = data.map(row=>({id:row.id, title_ar:row.title_ar, title_en:row.title_en, issuer_ar:row.issuer_ar, issuer_en:row.issuer_en, imageUrl:row.image_url}));
+    const { data, error } = await supabase.from('certificates').select('*').order('created_at', {ascending:true});
+    if(error){
+      state.certificates = cacheOrDefault('hgc_certificates', DEFAULT_CERTIFICATES);
     } else {
-      state.certificates = DEFAULT_CERTIFICATES.slice();
+      state.certificates = (data && data.length) ? data.map(row=>({id:row.id, title_ar:row.title_ar, title_en:row.title_en, issuer_ar:row.issuer_ar, issuer_en:row.issuer_en, imageUrl:row.image_url})) : DEFAULT_CERTIFICATES.slice();
     }
   } else {
-    const cached = localStorage.getItem('hgc_certificates');
-    state.certificates = cached ? JSON.parse(cached) : DEFAULT_CERTIFICATES.slice();
+    state.certificates = cacheOrDefault('hgc_certificates', DEFAULT_CERTIFICATES);
   }
+  persistCertLocal();
   renderCertCarousel();
   renderCertDashboard();
 }
@@ -1092,40 +1182,40 @@ async function loadTrust(){
   if(state.trustLoaded) return; // guard against duplicate fetches on load
   state.trustLoaded = true;
 
+  const cachedTrust = localStorage.getItem('hgc_trust');
+  const cachedOrDefaultTrust = cachedTrust ? JSON.parse(cachedTrust) : {...CONFIG.DEFAULT_TRUST};
+
   if(state.dataMode === 'supabase' && supabase){
-    const { data, error } = await supabase.from('clinic_trust').select('*').eq('id', 1).maybeSingle();
-    state.trust = (!error && data) ? {years:data.years, cases:data.cases, rating:data.rating} : {...CONFIG.DEFAULT_TRUST};
+    const { data, error } = await supabase.from('trust_settings').select('*').eq('id', 1).maybeSingle();
+    if(error){
+      state.trust = cachedOrDefaultTrust;
+    } else {
+      state.trust = data ? {years:data.years, cases:data.cases, rating:data.rating} : {...CONFIG.DEFAULT_TRUST};
+    }
   } else {
-    const cached = localStorage.getItem('hgc_trust');
-    state.trust = cached ? JSON.parse(cached) : {...CONFIG.DEFAULT_TRUST};
+    state.trust = cachedOrDefaultTrust;
   }
+  try{ localStorage.setItem('hgc_trust', JSON.stringify(state.trust)); }catch(e){}
   renderTrustFront();
 }
 
+/* Local cache writers — these always run, Supabase or not, so the site
+   still has recent content to show on the next load if Supabase is
+   briefly unreachable. */
 function persistCategoriesLocal(){
-  if(state.dataMode === 'local'){
-    try{ localStorage.setItem('hgc_categories', JSON.stringify(state.categories)); }catch(e){}
-  }
+  try{ localStorage.setItem('hgc_categories', JSON.stringify(state.categories)); }catch(e){}
 }
 function persistLocal(){
-  if(state.dataMode === 'local'){
-    try{ localStorage.setItem('hgc_services', JSON.stringify(state.services)); }catch(e){}
-  }
+  try{ localStorage.setItem('hgc_services', JSON.stringify(state.services)); }catch(e){}
 }
 function persistSettingsLocal(){
-  if(state.dataMode === 'local'){
-    try{ localStorage.setItem('hgc_settings', JSON.stringify(state.settings)); }catch(e){}
-  }
+  try{ localStorage.setItem('hgc_settings', JSON.stringify(state.settings)); }catch(e){}
 }
 function persistBaLocal(){
-  if(state.dataMode === 'local'){
-    try{ localStorage.setItem('hgc_ba_results', JSON.stringify(state.baResults)); }catch(e){}
-  }
+  try{ localStorage.setItem('hgc_ba_results', JSON.stringify(state.baResults)); }catch(e){}
 }
 function persistCertLocal(){
-  if(state.dataMode === 'local'){
-    try{ localStorage.setItem('hgc_certificates', JSON.stringify(state.certificates)); }catch(e){}
-  }
+  try{ localStorage.setItem('hgc_certificates', JSON.stringify(state.certificates)); }catch(e){}
 }
 
 async function saveService(){
@@ -1136,6 +1226,8 @@ async function saveService(){
     name_en: document.getElementById('f_name_en').value.trim(),
     desc_ar: document.getElementById('f_desc_ar').value.trim(),
     desc_en: document.getElementById('f_desc_en').value.trim(),
+    details_ar: document.getElementById('f_details_ar').value.trim(),
+    details_en: document.getElementById('f_details_en').value.trim(),
     price: Number(document.getElementById('f_price').value) || 0,
     discount: Math.max(0, Math.min(100, discountVal)),
     duration_ar: document.getElementById('f_duration_ar').value.trim(),
@@ -1147,8 +1239,9 @@ async function saveService(){
     const idx = state.services.findIndex(s=>s.id===state.editingServiceId);
     if(idx>-1) state.services[idx] = {...state.services[idx], ...data};
     if(state.dataMode === 'supabase' && supabase){
-      await supabase.from('clinic_services').update({
+      await supabase.from('services').update({
         category_id:data.categoryId, name_ar:data.name_ar, name_en:data.name_en, desc_ar:data.desc_ar, desc_en:data.desc_en,
+        details_ar:data.details_ar, details_en:data.details_en,
         price:data.price, discount:data.discount, duration_ar:data.duration_ar, duration_en:data.duration_en,
         image_url:data.imageUrl || state.services[idx].imageUrl || null
       }).eq('id', state.editingServiceId);
@@ -1157,8 +1250,9 @@ async function saveService(){
     const id = 's_' + Date.now();
     const newSvc = {id, ...data};
     if(state.dataMode === 'supabase' && supabase){
-      const { data: inserted, error } = await supabase.from('clinic_services').insert({
+      const { data: inserted, error } = await supabase.from('services').insert({
         category_id:data.categoryId, name_ar:data.name_ar, name_en:data.name_en, desc_ar:data.desc_ar, desc_en:data.desc_en,
+        details_ar:data.details_ar, details_en:data.details_en,
         price:data.price, discount:data.discount, duration_ar:data.duration_ar, duration_en:data.duration_en,
         image_url:data.imageUrl || null
       }).select().single();
@@ -1175,7 +1269,7 @@ async function saveService(){
 async function deleteService(id){
   state.services = state.services.filter(s=>s.id!==id);
   if(state.dataMode === 'supabase' && supabase){
-    await supabase.from('clinic_services').delete().eq('id', id);
+    await supabase.from('services').delete().eq('id', id);
   }
   persistLocal();
   closeServiceModal();
@@ -1230,13 +1324,13 @@ async function saveCategory(){
     const idx = state.categories.findIndex(c=>c.id===state.editingCategoryId);
     if(idx>-1) state.categories[idx] = {...state.categories[idx], ...data};
     if(state.dataMode === 'supabase' && supabase){
-      await supabase.from('clinic_categories').update(data).eq('id', state.editingCategoryId);
+      await supabase.from('categories').update(data).eq('id', state.editingCategoryId);
     }
   } else {
     const id = 'cat_' + Date.now();
     const newCat = {id, ...data};
     if(state.dataMode === 'supabase' && supabase){
-      const { data: inserted, error } = await supabase.from('clinic_categories').insert(data).select().single();
+      const { data: inserted, error } = await supabase.from('categories').insert(data).select().single();
       if(!error && inserted) newCat.id = inserted.id;
     }
     state.categories.push(newCat);
@@ -1253,7 +1347,7 @@ async function deleteCategory(id){
   if(hasServices){ showToast(t('toast.categoryHasServices')); return; }
   state.categories = state.categories.filter(c=>c.id!==id);
   if(state.dataMode === 'supabase' && supabase){
-    await supabase.from('clinic_categories').delete().eq('id', id);
+    await supabase.from('categories').delete().eq('id', id);
   }
   persistCategoriesLocal();
   closeCategoryModal();
@@ -1321,11 +1415,11 @@ async function handleBaImageUpload(e, which){
   const preview = document.getElementById(which==='before' ? 'baBeforePreview' : 'baAfterPreview');
   label.textContent = lang==='ar' ? 'جارِ المعالجة...' : 'Processing...';
   try{
-    const compressed = await compressToWebp(file, 640, 0.8);
+    const compressed = await compressToWebp(file);
     const url = await resolveUploadedUrl(compressed, 'ba-results', which);
     if(which==='before') state.uploadedBeforeUrl = url; else state.uploadedAfterUrl = url;
     preview.src = url;
-    label.textContent = lang==='ar' ? 'جاهز للحفظ ✓' : 'Ready ✓';
+    label.textContent = readyLabel(compressed.size);
   }catch(err){
     label.textContent = lang==='ar' ? 'فشل رفع الصورة' : 'Upload failed';
   }
@@ -1343,7 +1437,7 @@ async function saveBa(){
     const idx = state.baResults.findIndex(x=>x.id===state.editingBaId);
     if(idx>-1) state.baResults[idx] = {...state.baResults[idx], ...data};
     if(state.dataMode === 'supabase' && supabase){
-      await supabase.from('clinic_ba_results').update({
+      await supabase.from('before_after').update({
         title_ar:data.title_ar, title_en:data.title_en,
         before_url:data.beforeUrl || state.baResults[idx].beforeUrl || null,
         after_url:data.afterUrl || state.baResults[idx].afterUrl || null
@@ -1353,7 +1447,7 @@ async function saveBa(){
     const id = 'ba_' + Date.now();
     const newItem = {id, ...data};
     if(state.dataMode === 'supabase' && supabase){
-      const { data: inserted, error } = await supabase.from('clinic_ba_results').insert({
+      const { data: inserted, error } = await supabase.from('before_after').insert({
         title_ar:data.title_ar, title_en:data.title_en,
         before_url:data.beforeUrl || null, after_url:data.afterUrl || null
       }).select().single();
@@ -1370,7 +1464,7 @@ async function saveBa(){
 async function deleteBa(id){
   state.baResults = state.baResults.filter(x=>x.id!==id);
   if(state.dataMode === 'supabase' && supabase){
-    await supabase.from('clinic_ba_results').delete().eq('id', id);
+    await supabase.from('before_after').delete().eq('id', id);
   }
   persistBaLocal();
   closeBaModal();
@@ -1427,11 +1521,11 @@ async function handleCertImageUpload(e){
   const label = document.getElementById('certLabel');
   label.textContent = lang==='ar' ? 'جارِ المعالجة...' : 'Processing...';
   try{
-    const compressed = await compressToWebp(file, 640, 0.8);
+    const compressed = await compressToWebp(file);
     const url = await resolveUploadedUrl(compressed, 'certificates', 'cert');
     state.uploadedCertUrl = url;
     document.getElementById('certPreview').src = url;
-    label.textContent = lang==='ar' ? 'جاهز للحفظ ✓' : 'Ready ✓';
+    label.textContent = readyLabel(compressed.size);
   }catch(err){
     label.textContent = lang==='ar' ? 'فشل رفع الصورة' : 'Upload failed';
   }
@@ -1450,7 +1544,7 @@ async function saveCert(){
     const idx = state.certificates.findIndex(x=>x.id===state.editingCertId);
     if(idx>-1) state.certificates[idx] = {...state.certificates[idx], ...data};
     if(state.dataMode === 'supabase' && supabase){
-      await supabase.from('clinic_certificates').update({
+      await supabase.from('certificates').update({
         title_ar:data.title_ar, title_en:data.title_en, issuer_ar:data.issuer_ar, issuer_en:data.issuer_en,
         image_url:data.imageUrl || state.certificates[idx].imageUrl || null
       }).eq('id', state.editingCertId);
@@ -1459,7 +1553,7 @@ async function saveCert(){
     const id = 'cert_' + Date.now();
     const newItem = {id, ...data};
     if(state.dataMode === 'supabase' && supabase){
-      const { data: inserted, error } = await supabase.from('clinic_certificates').insert({
+      const { data: inserted, error } = await supabase.from('certificates').insert({
         title_ar:data.title_ar, title_en:data.title_en, issuer_ar:data.issuer_ar, issuer_en:data.issuer_en,
         image_url:data.imageUrl || null
       }).select().single();
@@ -1476,7 +1570,7 @@ async function saveCert(){
 async function deleteCert(id){
   state.certificates = state.certificates.filter(x=>x.id!==id);
   if(state.dataMode === 'supabase' && supabase){
-    await supabase.from('clinic_certificates').delete().eq('id', id);
+    await supabase.from('certificates').delete().eq('id', id);
   }
   persistCertLocal();
   closeCertModal();
@@ -1493,9 +1587,9 @@ async function saveTrust(){
   };
   state.trust = trust;
   if(state.dataMode === 'supabase' && supabase){
-    await supabase.from('clinic_trust').upsert({id:1, years:trust.years, cases:trust.cases, rating:trust.rating});
+    await supabase.from('trust_settings').upsert({id:1, years:trust.years, cases:trust.cases, rating:trust.rating});
   }
-  try{ if(state.dataMode==='local') localStorage.setItem('hgc_trust', JSON.stringify(trust)); }catch(e){}
+  try{ localStorage.setItem('hgc_trust', JSON.stringify(trust)); }catch(e){}
   renderTrustFront();
   showToast(t('toast.trustSaved'));
 }
@@ -1572,7 +1666,7 @@ async function saveSettings(){
   state.settings = {address, mapsUrl, hours};
 
   if(state.dataMode === 'supabase' && supabase){
-    await supabase.from('clinic_settings').upsert({id:1, address, maps_url:mapsUrl, hours});
+    await supabase.from('settings').upsert({id:1, address, maps_url:mapsUrl, hours});
   }
   persistSettingsLocal();
   overlay.remove();

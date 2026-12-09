@@ -315,7 +315,8 @@ footer .f-brand{font-family:var(--font-display);font-weight:800;color:#fff;margi
 .modal-overlay{position:fixed;inset:0;background:rgba(61,44,40,.5);display:flex;align-items:center;justify-content:center;z-index:300;padding:20px;}
 .modal{background:var(--surface);border-radius:var(--radius-lg);padding:28px;max-width:460px;width:100%;box-shadow:var(--shadow-md);max-height:90vh;overflow-y:auto;}
 .modal h3{margin:0 0 18px;}
-.modal .field input{width:100%;padding:11px 13px;border-radius:var(--radius-sm);border:1px solid var(--border);background:var(--bg);font-family:inherit;font-size:.9rem;}
+.modal .field input,.modal .field textarea{width:100%;padding:11px 13px;border-radius:var(--radius-sm);border:1px solid var(--border);background:var(--bg);font-family:inherit;font-size:.9rem;}
+.modal .field textarea{resize:vertical;line-height:1.6;}
 .modal-actions{display:flex;gap:10px;margin-top:20px;}
 .modal-actions button{flex:1;padding:12px;border-radius:999px;font-weight:700;font-size:.88rem;border:none;}
 .btn-cancel{background:var(--bg-alt);color:var(--text-soft);}
@@ -375,6 +376,24 @@ footer .f-brand{font-family:var(--font-display);font-weight:800;color:#fff;margi
 
 /* GitHub token panel */
 .hint{font-size:.78rem;color:var(--text-soft);margin:0 0 14px;line-height:1.6;}
+
+/* service detail "mini-article" modal */
+.svc-detail-modal{text-align:center;}
+.svc-detail-img{
+  width:100%;max-width:360px;height:220px;object-fit:cover;border-radius:var(--radius-md);
+  margin:0 auto 14px;display:block;background:var(--rose-soft);
+}
+.svc-detail-badge{
+  display:inline-block;background:var(--rose-soft);color:var(--rose-dark);font-size:.74rem;font-weight:700;
+  padding:4px 12px;border-radius:999px;margin-bottom:8px;
+}
+.svc-detail-modal h3{margin:0 0 10px;font-size:1.2rem;}
+.svc-detail-meta{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;margin-bottom:18px;}
+.svc-detail-article{
+  text-align:start;max-height:40vh;overflow-y:auto;padding-inline-end:4px;margin-bottom:6px;
+}
+.svc-detail-article p{color:var(--text-soft);font-size:.92rem;line-height:1.8;margin:0 0 12px;}
+.svc-detail-article p:last-child{margin-bottom:0;}
 
 /* CV modal */
 .cv-section{margin-bottom:20px;}
@@ -473,4 +492,6 @@ footer .f-brand{font-family:var(--font-display);font-weight:800;color:#fff;margi
   .modal{padding:20px;}
   .footer-grid{text-align:center;}
   .cv-btn{width:100%;}
+  .svc-detail-img{height:160px;}
+  .svc-detail-meta{gap:6px;}
 }
