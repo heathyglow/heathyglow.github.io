@@ -219,23 +219,13 @@
       </div>
       <div id="dashCertList"></div>
     </div>
-
-    <div class="dash-panel" style="margin-top:22px">
-      <div class="dash-panel-head"><h3 style="margin:0" data-i18n="dash.githubTitle">رفع الصور إلى GitHub</h3></div>
-      <p class="hint" data-i18n="dash.githubHint">أدخلي Personal Access Token لحسابك على GitHub لرفع صور الخدمات ونتائج قبل/بعد مباشرة إلى مستودع الموقع. بدون الرمز ستظهر الصور كمعاينة محلية فقط في هذا المتصفح.</p>
-      <div class="field"><label data-i18n="dash.githubTokenLabel">GitHub Personal Access Token</label><input id="githubTokenInput" type="password" placeholder="ghp_xxxxxxxxxxxxxxxxxxxx"></div>
-      <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap">
-        <button class="btn-save" id="dashSaveGithubBtn" style="width:auto;padding:12px 24px" data-i18n="dash.githubSave">حفظ الرمز</button>
-        <span id="githubStatus" class="hint" style="margin:0"></span>
-      </div>
-    </div>
   </div>
 </div>
 
 <div class="toast"><div class="toast-msg" id="toastMsg"></div></div>
 
 <!-- Optional: Supabase client, only used if configured in script.js (SUPABASE_URL/SUPABASE_ANON_KEY) -->
-<script src="https://cdnjs.cloudflare.com/ajax/libs/supabase-js/2.45.4/supabase.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="script.js"></script>
 </body>
 </html>

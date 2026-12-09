@@ -12,13 +12,7 @@ const CONFIG = {
 
   WHATSAPP_NUMBER: "201094875424",
   ADMIN_PASSCODE: "00000",
-
-  // GitHub repo used for storing uploaded media (Before/After, services,
-  // certificates) via the Contents API when a Personal Access Token is
-  // saved from the Dashboard. Without a token, uploads fall back to a
-  // local browser preview only.
-  GITHUB_REPO: "heathyglow/heathyglow.github.io",
-  GITHUB_BRANCH: "main",
+  STORAGE_BUCKET: "media",
 
   // Temporary placeholders — update from the Dashboard once the clinic's
   // final address and Google Maps link are available.
@@ -91,9 +85,7 @@ const STRINGS = {
     "dash.certListTitle":"الشهادات","dash.addCert":"+ إضافة شهادة",
     "dash.catTitle":"تصنيفات وخدمات العناية","dash.addCategory":"+ إضافة تصنيف","dash.addServiceToCat":"+ إضافة خدمة",
     "dash.catEmpty":"لا توجد خدمات في هذا التصنيف بعد",
-    "dash.githubTitle":"رفع الصور إلى GitHub","dash.githubTokenLabel":"GitHub Personal Access Token","dash.githubSave":"حفظ الرمز",
-    "dash.githubHint":"أدخلي Personal Access Token لحسابك على GitHub لرفع صور الخدمات ونتائج قبل/بعد مباشرة إلى مستودع الموقع. بدون الرمز ستظهر الصور كمعاينة محلية فقط في هذا المتصفح.",
-    "dash.githubConnected":"متصل بـ GitHub ✓","dash.githubNotConnected":"غير متصل — سيتم استخدام معاينة محلية فقط",
+    "dash.noCategories":"لا توجد تصنيفات بعد — أضيفي تصنيفًا أولًا",
     "ba.modalAddTitle":"إضافة نتيجة جديدة","ba.modalEditTitle":"تعديل النتيجة",
     "ba.titleAr":"عنوان الحالة (عربي)","ba.titleEn":"عنوان الحالة (إنجليزي)",
     "ba.beforeUpload":"صورة قبل","ba.afterUpload":"صورة بعد",
@@ -107,7 +99,10 @@ const STRINGS = {
     "toast.categorySaved":"تم حفظ التصنيف","toast.categoryDeleted":"تم حذف التصنيف",
     "toast.categoryHasServices":"لا يمكن حذف تصنيف يحتوي على خدمات، يرجى نقل أو حذف خدماته أولاً",
     "toast.categoryLastOne":"يجب أن يبقى تصنيف واحد على الأقل",
-    "toast.githubSaved":"تم حفظ إعدادات GitHub",
+    "toast.needCategoryFirst":"يرجى إضافة تصنيف أولًا قبل إضافة خدمة",
+    "toast.cloudSaveFailed":"تعذّر الحفظ في قاعدة البيانات السحابية — تحقق من الاتصال وحاول مجددًا",
+    "toast.cloudDeleteFailed":"تعذّر الحذف من قاعدة البيانات السحابية",
+    "toast.uploadFailed":"فشل رفع الصورة إلى التخزين السحابي",
     "cv.certifications":"الشهادات","cv.certNutrition":"التغذية وعلوم الحميات","cv.certAesthetics":"التجميل والعناية بالبشرة",
     "cv.certFitness":"اللياقة والرياضة","cv.certManagement":"الإدارة",
     "cv.techSkills":"المهارات التقنية","cv.personalSkills":"المهارات الشخصية","cv.personalData":"البيانات الشخصية",
@@ -163,9 +158,7 @@ const STRINGS = {
     "dash.certListTitle":"Certificates","dash.addCert":"+ Add Certificate",
     "dash.catTitle":"Service Categories","dash.addCategory":"+ Add Category","dash.addServiceToCat":"+ Add Service",
     "dash.catEmpty":"No services in this category yet",
-    "dash.githubTitle":"Upload Media to GitHub","dash.githubTokenLabel":"GitHub Personal Access Token","dash.githubSave":"Save Token",
-    "dash.githubHint":"Enter a GitHub Personal Access Token to upload service photos and Before/After results directly to the site's repository. Without a token, images show as a local preview in this browser only.",
-    "dash.githubConnected":"Connected to GitHub ✓","dash.githubNotConnected":"Not connected — local preview only",
+    "dash.noCategories":"No categories yet — add one first",
     "ba.modalAddTitle":"Add New Result","ba.modalEditTitle":"Edit Result",
     "ba.titleAr":"Case title (Arabic)","ba.titleEn":"Case title (English)",
     "ba.beforeUpload":"Before photo","ba.afterUpload":"After photo",
@@ -179,7 +172,10 @@ const STRINGS = {
     "toast.categorySaved":"Category saved","toast.categoryDeleted":"Category deleted",
     "toast.categoryHasServices":"Can't delete a category that still has services — move or delete them first",
     "toast.categoryLastOne":"At least one category must remain",
-    "toast.githubSaved":"GitHub settings saved",
+    "toast.needCategoryFirst":"Please add a category before adding a service",
+    "toast.cloudSaveFailed":"Could not save to the cloud database — check your connection and try again",
+    "toast.cloudDeleteFailed":"Could not delete from the cloud database",
+    "toast.uploadFailed":"Image upload to cloud storage failed",
     "cv.certifications":"Certifications","cv.certNutrition":"Nutrition & Dietetics","cv.certAesthetics":"Aesthetics & Skin Care",
     "cv.certFitness":"Fitness & Sports","cv.certManagement":"Management",
     "cv.techSkills":"Technical Skills","cv.personalSkills":"Personal Skills","cv.personalData":"Personal Data",
@@ -785,7 +781,6 @@ function showDashboard(){
   document.getElementById('landing').classList.add('hide');
   document.getElementById('dashboard').classList.remove('hide');
   renderDashboard();
-  loadGithubTokenUI();
 }
 function showLanding(){
   document.getElementById('dashboard').classList.add('hide');
@@ -885,6 +880,7 @@ function renderCertDashboard(){
 
 /* ---- service add/edit modal ---- */
 function openServiceModal(serviceId, presetCategoryId){
+  if(!state.categories.length){ showToast(t('toast.needCategoryFirst')); return; }
   state.editingServiceId = serviceId;
   state.uploadedImageDataUrl = null;
   const svc = serviceId ? state.services.find(s=>s.id===serviceId) : null;
@@ -987,48 +983,25 @@ function blobToDataUrl(blob){
   });
 }
 
-/* ---- optional GitHub Contents API upload (Before/After, services, certs) ----
-   Used when a Personal Access Token has been saved from the Dashboard.
-   Falls back to a local data-URL preview (existing behavior) otherwise,
-   or if the request itself fails for any reason. */
-async function uploadToGithub(blob, folder, filenameHint){
-  const token = localStorage.getItem('hgc_github_token');
-  if(!token) return null;
-  const dataUrl = await blobToDataUrl(blob);
-  const base64 = dataUrl.split(',')[1];
-  const path = `assets/${folder}/${Date.now()}-${filenameHint||'img'}.webp`;
-  const resp = await fetch(`https://api.github.com/repos/${CONFIG.GITHUB_REPO}/contents/${path}`, {
-    method:'PUT',
-    headers:{
-      'Authorization':`token ${token}`,
-      'Content-Type':'application/json',
-      'Accept':'application/vnd.github+json'
-    },
-    body: JSON.stringify({
-      message:`Upload ${path} via Heathy Glow dashboard`,
-      content: base64,
-      branch: CONFIG.GITHUB_BRANCH
-    })
-  });
-  if(!resp.ok) throw new Error('GitHub upload failed: ' + resp.status);
-  return `https://raw.githubusercontent.com/${CONFIG.GITHUB_REPO}/${CONFIG.GITHUB_BRANCH}/${path}`;
-}
-
-/* Resolves a compressed image blob to a usable URL: Supabase storage if
-   configured, else GitHub (if a token is saved), else a local data-URL
-   preview as a last-resort fallback. */
-async function resolveUploadedUrl(compressed, folder, filenameHint){
+/* Uploads a compressed image blob to the Supabase Storage "media" bucket
+   and returns its public URL, so it is visible to every visitor (not
+   just this browser). When Supabase isn't configured (local/offline
+   demo mode) it falls back to a local data-URL preview, which is only
+   ever visible in this browser. A real Supabase upload failure throws,
+   so the caller can surface a clear error instead of silently losing
+   the image. */
+async function uploadImage(compressed, folder, filenameHint){
   if(state.dataMode === 'supabase' && supabase){
-    const path = `${folder}/${Date.now()}-${filenameHint||'img'}.webp`;
-    const { error } = await supabase.storage.from('media').upload(path, compressed, {contentType:'image/webp', upsert:true});
-    if(error) throw error;
-    const { data: pub } = supabase.storage.from('media').getPublicUrl(path);
+    const uid = (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : `${Date.now()}-${Math.random().toString(36).slice(2)}`;
+    const path = `${folder}/${uid}-${filenameHint||'img'}.webp`;
+    const { error } = await supabase.storage.from(CONFIG.STORAGE_BUCKET).upload(path, compressed, {contentType:'image/webp', upsert:true});
+    if(error){
+      console.error('Supabase storage upload failed:', error);
+      throw error;
+    }
+    const { data: pub } = supabase.storage.from(CONFIG.STORAGE_BUCKET).getPublicUrl(path);
     return pub.publicUrl;
   }
-  try{
-    const githubUrl = await uploadToGithub(compressed, folder, filenameHint);
-    if(githubUrl) return githubUrl;
-  }catch(err){ /* fall through to local preview */ }
   return await blobToDataUrl(compressed);
 }
 
@@ -1044,11 +1017,13 @@ async function handleImageUpload(e){
   label.textContent = lang==='ar' ? 'جارِ المعالجة...' : 'Processing...';
   try{
     const compressed = await compressToWebp(file);
-    state.uploadedImageDataUrl = await resolveUploadedUrl(compressed, 'services', 'svc');
+    state.uploadedImageDataUrl = await uploadImage(compressed, 'services', 'svc');
     document.getElementById('uploadPreview').src = state.uploadedImageDataUrl;
     label.textContent = readyLabel(compressed.size);
   }catch(err){
+    console.error('Service image upload failed:', err);
     label.textContent = lang==='ar' ? 'فشل رفع الصورة' : 'Upload failed';
+    showToast(t('toast.uploadFailed'));
   }
 }
 
@@ -1071,6 +1046,24 @@ function cacheOrDefault(key, defaults){
   return cached ? JSON.parse(cached) : defaults.slice();
 }
 
+/* On a brand-new Supabase database the categories/services tables are
+   empty. Rather than showing the hard-coded DEFAULT_CATEGORIES (whose
+   id "cat_default" is not a valid uuid) as if it were real, live data,
+   we insert it once so it gets a real uuid — otherwise the very first
+   service anyone adds would silently fail to save (invalid category_id
+   for the uuid foreign key) while looking like it worked locally. */
+async function seedDefaultCategories(){
+  const seed = DEFAULT_CATEGORIES[0];
+  const { data, error } = await supabase.from('categories').insert({
+    name_ar: seed.name_ar, name_en: seed.name_en, desc_ar: seed.desc_ar, desc_en: seed.desc_en
+  }).select().single();
+  if(error || !data){
+    console.error('Supabase category seed failed:', error);
+    return DEFAULT_CATEGORIES.slice();
+  }
+  return [{id: data.id, name_ar: data.name_ar, name_en: data.name_en, desc_ar: data.desc_ar, desc_en: data.desc_en}];
+}
+
 async function loadCategories(){
   if(state.categoriesLoaded) return;
   state.categoriesLoaded = true;
@@ -1078,9 +1071,12 @@ async function loadCategories(){
   if(state.dataMode === 'supabase' && supabase){
     const { data, error } = await supabase.from('categories').select('*').order('created_at', {ascending:true});
     if(error){
+      console.error('Supabase categories load failed:', error);
       state.categories = cacheOrDefault('hgc_categories', DEFAULT_CATEGORIES);
+    } else if(data && data.length){
+      state.categories = data.map(row=>({id:row.id, name_ar:row.name_ar, name_en:row.name_en, desc_ar:row.desc_ar, desc_en:row.desc_en}));
     } else {
-      state.categories = (data && data.length) ? data.map(row=>({id:row.id, name_ar:row.name_ar, name_en:row.name_en, desc_ar:row.desc_ar, desc_en:row.desc_en})) : DEFAULT_CATEGORIES.slice();
+      state.categories = await seedDefaultCategories();
     }
   } else {
     state.categories = cacheOrDefault('hgc_categories', DEFAULT_CATEGORIES);
@@ -1090,12 +1086,33 @@ async function loadCategories(){
   applyLang();
 }
 
+/* Seeds the default demo services, tied to the real category uuid
+   seeded above (never to the placeholder "cat_default"). */
+async function seedDefaultServices(categoryId){
+  if(!categoryId) return DEFAULT_SERVICES.slice();
+  const rows = DEFAULT_SERVICES.map(s=>({
+    category_id: categoryId, name_ar: s.name_ar, name_en: s.name_en, desc_ar: s.desc_ar, desc_en: s.desc_en,
+    details_ar: s.details_ar || '', details_en: s.details_en || '',
+    price: s.price, discount: s.discount || 0, duration_ar: s.duration_ar, duration_en: s.duration_en, image_url: null
+  }));
+  const { data, error } = await supabase.from('services').insert(rows).select();
+  if(error || !data){
+    console.error('Supabase services seed failed:', error);
+    return DEFAULT_SERVICES.slice();
+  }
+  return data.map(row=>({
+    id: row.id, categoryId: row.category_id, name_ar: row.name_ar, name_en: row.name_en,
+    desc_ar: row.desc_ar, desc_en: row.desc_en, details_ar: row.details_ar || '', details_en: row.details_en || '',
+    price: row.price, discount: row.discount || 0, duration_ar: row.duration_ar, duration_en: row.duration_en, imageUrl: row.image_url
+  }));
+}
+
 async function loadServices(){
   if(state.servicesLoaded) return; // guard against duplicate fetches on load
   state.servicesLoaded = true;
 
   const mapRow = row=>({
-    id: row.id, categoryId: row.category_id || 'cat_default', name_ar: row.name_ar, name_en: row.name_en,
+    id: row.id, categoryId: row.category_id, name_ar: row.name_ar, name_en: row.name_en,
     desc_ar: row.desc_ar, desc_en: row.desc_en, details_ar: row.details_ar || '', details_en: row.details_en || '',
     price: row.price, discount: row.discount || 0,
     duration_ar: row.duration_ar, duration_en: row.duration_en,
@@ -1105,9 +1122,14 @@ async function loadServices(){
   if(state.dataMode === 'supabase' && supabase){
     const { data, error } = await supabase.from('services').select('*').order('created_at', {ascending:true});
     if(error){
+      console.error('Supabase services load failed:', error);
       state.services = cacheOrDefault('hgc_services', DEFAULT_SERVICES);
+    } else if(data && data.length){
+      state.services = data.map(mapRow);
     } else {
-      state.services = (data && data.length) ? data.map(mapRow) : DEFAULT_SERVICES.slice();
+      // loadCategories() runs first in init(), so state.categories is
+      // already the real, seeded list by the time we get here.
+      state.services = await seedDefaultServices(state.categories[0] && state.categories[0].id);
     }
   } else {
     state.services = cacheOrDefault('hgc_services', DEFAULT_SERVICES);
@@ -1129,6 +1151,7 @@ async function loadSettings(){
   if(state.dataMode === 'supabase' && supabase){
     const { data, error } = await supabase.from('settings').select('*').eq('id', 1).maybeSingle();
     if(error){
+      console.error('Supabase settings load failed:', error);
       state.settings = cachedOrFallback;
     } else {
       state.settings = data ? {address: data.address || fallback.address, mapsUrl: data.maps_url || fallback.mapsUrl, hours: data.hours || fallback.hours} : fallback;
@@ -1147,6 +1170,7 @@ async function loadBaResults(){
   if(state.dataMode === 'supabase' && supabase){
     const { data, error } = await supabase.from('before_after').select('*').order('created_at', {ascending:true});
     if(error){
+      console.error('Supabase before_after load failed:', error);
       state.baResults = cacheOrDefault('hgc_ba_results', DEFAULT_BA_RESULTS);
     } else {
       state.baResults = (data && data.length) ? data.map(row=>({id:row.id, title_ar:row.title_ar, title_en:row.title_en, beforeUrl:row.before_url, afterUrl:row.after_url})) : DEFAULT_BA_RESULTS.slice();
@@ -1166,6 +1190,7 @@ async function loadCertificates(){
   if(state.dataMode === 'supabase' && supabase){
     const { data, error } = await supabase.from('certificates').select('*').order('created_at', {ascending:true});
     if(error){
+      console.error('Supabase certificates load failed:', error);
       state.certificates = cacheOrDefault('hgc_certificates', DEFAULT_CERTIFICATES);
     } else {
       state.certificates = (data && data.length) ? data.map(row=>({id:row.id, title_ar:row.title_ar, title_en:row.title_en, issuer_ar:row.issuer_ar, issuer_en:row.issuer_en, imageUrl:row.image_url})) : DEFAULT_CERTIFICATES.slice();
@@ -1188,6 +1213,7 @@ async function loadTrust(){
   if(state.dataMode === 'supabase' && supabase){
     const { data, error } = await supabase.from('trust_settings').select('*').eq('id', 1).maybeSingle();
     if(error){
+      console.error('Supabase trust_settings load failed:', error);
       state.trust = cachedOrDefaultTrust;
     } else {
       state.trust = data ? {years:data.years, cases:data.cases, rating:data.rating} : {...CONFIG.DEFAULT_TRUST};
@@ -1237,18 +1263,22 @@ async function saveService(){
 
   if(state.editingServiceId){
     const idx = state.services.findIndex(s=>s.id===state.editingServiceId);
-    if(idx>-1) state.services[idx] = {...state.services[idx], ...data};
     if(state.dataMode === 'supabase' && supabase){
-      await supabase.from('services').update({
+      const { error } = await supabase.from('services').update({
         category_id:data.categoryId, name_ar:data.name_ar, name_en:data.name_en, desc_ar:data.desc_ar, desc_en:data.desc_en,
         details_ar:data.details_ar, details_en:data.details_en,
         price:data.price, discount:data.discount, duration_ar:data.duration_ar, duration_en:data.duration_en,
-        image_url:data.imageUrl || state.services[idx].imageUrl || null
+        image_url:data.imageUrl || (idx>-1 ? state.services[idx].imageUrl : null) || null
       }).eq('id', state.editingServiceId);
+      if(error){
+        console.error('Supabase service update failed:', error);
+        showToast(t('toast.cloudSaveFailed'));
+        return;
+      }
     }
+    if(idx>-1) state.services[idx] = {...state.services[idx], ...data};
   } else {
-    const id = 's_' + Date.now();
-    const newSvc = {id, ...data};
+    let newSvc;
     if(state.dataMode === 'supabase' && supabase){
       const { data: inserted, error } = await supabase.from('services').insert({
         category_id:data.categoryId, name_ar:data.name_ar, name_en:data.name_en, desc_ar:data.desc_ar, desc_en:data.desc_en,
@@ -1256,7 +1286,14 @@ async function saveService(){
         price:data.price, discount:data.discount, duration_ar:data.duration_ar, duration_en:data.duration_en,
         image_url:data.imageUrl || null
       }).select().single();
-      if(!error && inserted) newSvc.id = inserted.id;
+      if(error || !inserted){
+        console.error('Supabase service insert failed:', error);
+        showToast(t('toast.cloudSaveFailed'));
+        return;
+      }
+      newSvc = {id: inserted.id, ...data};
+    } else {
+      newSvc = {id: 's_' + Date.now(), ...data};
     }
     state.services.push(newSvc);
   }
@@ -1267,10 +1304,15 @@ async function saveService(){
 }
 
 async function deleteService(id){
-  state.services = state.services.filter(s=>s.id!==id);
   if(state.dataMode === 'supabase' && supabase){
-    await supabase.from('services').delete().eq('id', id);
+    const { error } = await supabase.from('services').delete().eq('id', id);
+    if(error){
+      console.error('Supabase service delete failed:', error);
+      showToast(t('toast.cloudDeleteFailed'));
+      return;
+    }
   }
+  state.services = state.services.filter(s=>s.id!==id);
   persistLocal();
   closeServiceModal();
   applyLang();
@@ -1321,17 +1363,28 @@ async function saveCategory(){
   };
 
   if(state.editingCategoryId){
+    if(state.dataMode === 'supabase' && supabase){
+      const { error } = await supabase.from('categories').update(data).eq('id', state.editingCategoryId);
+      if(error){
+        console.error('Supabase category update failed:', error);
+        showToast(t('toast.cloudSaveFailed'));
+        return;
+      }
+    }
     const idx = state.categories.findIndex(c=>c.id===state.editingCategoryId);
     if(idx>-1) state.categories[idx] = {...state.categories[idx], ...data};
-    if(state.dataMode === 'supabase' && supabase){
-      await supabase.from('categories').update(data).eq('id', state.editingCategoryId);
-    }
   } else {
-    const id = 'cat_' + Date.now();
-    const newCat = {id, ...data};
+    let newCat;
     if(state.dataMode === 'supabase' && supabase){
       const { data: inserted, error } = await supabase.from('categories').insert(data).select().single();
-      if(!error && inserted) newCat.id = inserted.id;
+      if(error || !inserted){
+        console.error('Supabase category insert failed:', error);
+        showToast(t('toast.cloudSaveFailed'));
+        return;
+      }
+      newCat = {id: inserted.id, name_ar: inserted.name_ar, name_en: inserted.name_en, desc_ar: inserted.desc_ar, desc_en: inserted.desc_en};
+    } else {
+      newCat = {id: 'cat_' + Date.now(), ...data};
     }
     state.categories.push(newCat);
   }
@@ -1345,10 +1398,15 @@ async function deleteCategory(id){
   if(state.categories.length <= 1){ showToast(t('toast.categoryLastOne')); return; }
   const hasServices = state.services.some(s=>s.categoryId===id);
   if(hasServices){ showToast(t('toast.categoryHasServices')); return; }
-  state.categories = state.categories.filter(c=>c.id!==id);
   if(state.dataMode === 'supabase' && supabase){
-    await supabase.from('categories').delete().eq('id', id);
+    const { error } = await supabase.from('categories').delete().eq('id', id);
+    if(error){
+      console.error('Supabase category delete failed:', error);
+      showToast(t('toast.cloudDeleteFailed'));
+      return;
+    }
   }
+  state.categories = state.categories.filter(c=>c.id!==id);
   persistCategoriesLocal();
   closeCategoryModal();
   applyLang();
@@ -1416,12 +1474,14 @@ async function handleBaImageUpload(e, which){
   label.textContent = lang==='ar' ? 'جارِ المعالجة...' : 'Processing...';
   try{
     const compressed = await compressToWebp(file);
-    const url = await resolveUploadedUrl(compressed, 'ba-results', which);
+    const url = await uploadImage(compressed, 'before_after', which);
     if(which==='before') state.uploadedBeforeUrl = url; else state.uploadedAfterUrl = url;
     preview.src = url;
     label.textContent = readyLabel(compressed.size);
   }catch(err){
+    console.error('Before/After image upload failed:', err);
     label.textContent = lang==='ar' ? 'فشل رفع الصورة' : 'Upload failed';
+    showToast(t('toast.uploadFailed'));
   }
 }
 
@@ -1435,23 +1495,34 @@ async function saveBa(){
 
   if(state.editingBaId){
     const idx = state.baResults.findIndex(x=>x.id===state.editingBaId);
-    if(idx>-1) state.baResults[idx] = {...state.baResults[idx], ...data};
     if(state.dataMode === 'supabase' && supabase){
-      await supabase.from('before_after').update({
+      const { error } = await supabase.from('before_after').update({
         title_ar:data.title_ar, title_en:data.title_en,
-        before_url:data.beforeUrl || state.baResults[idx].beforeUrl || null,
-        after_url:data.afterUrl || state.baResults[idx].afterUrl || null
+        before_url:data.beforeUrl || (idx>-1 ? state.baResults[idx].beforeUrl : null) || null,
+        after_url:data.afterUrl || (idx>-1 ? state.baResults[idx].afterUrl : null) || null
       }).eq('id', state.editingBaId);
+      if(error){
+        console.error('Supabase before/after update failed:', error);
+        showToast(t('toast.cloudSaveFailed'));
+        return;
+      }
     }
+    if(idx>-1) state.baResults[idx] = {...state.baResults[idx], ...data};
   } else {
-    const id = 'ba_' + Date.now();
-    const newItem = {id, ...data};
+    let newItem;
     if(state.dataMode === 'supabase' && supabase){
       const { data: inserted, error } = await supabase.from('before_after').insert({
         title_ar:data.title_ar, title_en:data.title_en,
         before_url:data.beforeUrl || null, after_url:data.afterUrl || null
       }).select().single();
-      if(!error && inserted) newItem.id = inserted.id;
+      if(error || !inserted){
+        console.error('Supabase before/after insert failed:', error);
+        showToast(t('toast.cloudSaveFailed'));
+        return;
+      }
+      newItem = {id: inserted.id, ...data};
+    } else {
+      newItem = {id: 'ba_' + Date.now(), ...data};
     }
     state.baResults.push(newItem);
   }
@@ -1462,10 +1533,15 @@ async function saveBa(){
 }
 
 async function deleteBa(id){
-  state.baResults = state.baResults.filter(x=>x.id!==id);
   if(state.dataMode === 'supabase' && supabase){
-    await supabase.from('before_after').delete().eq('id', id);
+    const { error } = await supabase.from('before_after').delete().eq('id', id);
+    if(error){
+      console.error('Supabase before/after delete failed:', error);
+      showToast(t('toast.cloudDeleteFailed'));
+      return;
+    }
   }
+  state.baResults = state.baResults.filter(x=>x.id!==id);
   persistBaLocal();
   closeBaModal();
   applyLang();
@@ -1522,12 +1598,14 @@ async function handleCertImageUpload(e){
   label.textContent = lang==='ar' ? 'جارِ المعالجة...' : 'Processing...';
   try{
     const compressed = await compressToWebp(file);
-    const url = await resolveUploadedUrl(compressed, 'certificates', 'cert');
+    const url = await uploadImage(compressed, 'certificates', 'cert');
     state.uploadedCertUrl = url;
     document.getElementById('certPreview').src = url;
     label.textContent = readyLabel(compressed.size);
   }catch(err){
+    console.error('Certificate image upload failed:', err);
     label.textContent = lang==='ar' ? 'فشل رفع الصورة' : 'Upload failed';
+    showToast(t('toast.uploadFailed'));
   }
 }
 
@@ -1542,22 +1620,33 @@ async function saveCert(){
 
   if(state.editingCertId){
     const idx = state.certificates.findIndex(x=>x.id===state.editingCertId);
-    if(idx>-1) state.certificates[idx] = {...state.certificates[idx], ...data};
     if(state.dataMode === 'supabase' && supabase){
-      await supabase.from('certificates').update({
+      const { error } = await supabase.from('certificates').update({
         title_ar:data.title_ar, title_en:data.title_en, issuer_ar:data.issuer_ar, issuer_en:data.issuer_en,
-        image_url:data.imageUrl || state.certificates[idx].imageUrl || null
+        image_url:data.imageUrl || (idx>-1 ? state.certificates[idx].imageUrl : null) || null
       }).eq('id', state.editingCertId);
+      if(error){
+        console.error('Supabase certificate update failed:', error);
+        showToast(t('toast.cloudSaveFailed'));
+        return;
+      }
     }
+    if(idx>-1) state.certificates[idx] = {...state.certificates[idx], ...data};
   } else {
-    const id = 'cert_' + Date.now();
-    const newItem = {id, ...data};
+    let newItem;
     if(state.dataMode === 'supabase' && supabase){
       const { data: inserted, error } = await supabase.from('certificates').insert({
         title_ar:data.title_ar, title_en:data.title_en, issuer_ar:data.issuer_ar, issuer_en:data.issuer_en,
         image_url:data.imageUrl || null
       }).select().single();
-      if(!error && inserted) newItem.id = inserted.id;
+      if(error || !inserted){
+        console.error('Supabase certificate insert failed:', error);
+        showToast(t('toast.cloudSaveFailed'));
+        return;
+      }
+      newItem = {id: inserted.id, ...data};
+    } else {
+      newItem = {id: 'cert_' + Date.now(), ...data};
     }
     state.certificates.push(newItem);
   }
@@ -1568,10 +1657,15 @@ async function saveCert(){
 }
 
 async function deleteCert(id){
-  state.certificates = state.certificates.filter(x=>x.id!==id);
   if(state.dataMode === 'supabase' && supabase){
-    await supabase.from('certificates').delete().eq('id', id);
+    const { error } = await supabase.from('certificates').delete().eq('id', id);
+    if(error){
+      console.error('Supabase certificate delete failed:', error);
+      showToast(t('toast.cloudDeleteFailed'));
+      return;
+    }
   }
+  state.certificates = state.certificates.filter(x=>x.id!==id);
   persistCertLocal();
   closeCertModal();
   applyLang();
@@ -1585,31 +1679,18 @@ async function saveTrust(){
     cases: document.getElementById('t_cases').value.trim() || CONFIG.DEFAULT_TRUST.cases,
     rating: document.getElementById('t_rating').value.trim() || CONFIG.DEFAULT_TRUST.rating
   };
-  state.trust = trust;
   if(state.dataMode === 'supabase' && supabase){
-    await supabase.from('trust_settings').upsert({id:1, years:trust.years, cases:trust.cases, rating:trust.rating});
+    const { error } = await supabase.from('trust_settings').upsert({id:1, years:trust.years, cases:trust.cases, rating:trust.rating});
+    if(error){
+      console.error('Supabase trust_settings save failed:', error);
+      showToast(t('toast.cloudSaveFailed'));
+      return;
+    }
   }
+  state.trust = trust;
   try{ localStorage.setItem('hgc_trust', JSON.stringify(trust)); }catch(e){}
   renderTrustFront();
   showToast(t('toast.trustSaved'));
-}
-
-/* ---- GitHub token (Dashboard) ---- */
-function loadGithubTokenUI(){
-  const input = document.getElementById('githubTokenInput');
-  const status = document.getElementById('githubStatus');
-  if(!input) return;
-  const token = localStorage.getItem('hgc_github_token') || '';
-  input.value = token;
-  if(status) status.textContent = token ? t('dash.githubConnected') : t('dash.githubNotConnected');
-}
-
-function saveGithubToken(){
-  const val = document.getElementById('githubTokenInput').value.trim();
-  if(val) localStorage.setItem('hgc_github_token', val);
-  else localStorage.removeItem('hgc_github_token');
-  loadGithubTokenUI();
-  showToast(t('toast.githubSaved'));
 }
 
 /* ---- clinic settings modal (address, maps url, weekly hours) ---- */
@@ -1663,11 +1744,15 @@ async function saveSettings(){
     close: row.querySelector('.h-close').value,
     closed: row.querySelector('.h-closed').checked
   }));
-  state.settings = {address, mapsUrl, hours};
-
   if(state.dataMode === 'supabase' && supabase){
-    await supabase.from('settings').upsert({id:1, address, maps_url:mapsUrl, hours});
+    const { error } = await supabase.from('settings').upsert({id:1, address, maps_url:mapsUrl, hours});
+    if(error){
+      console.error('Supabase settings save failed:', error);
+      showToast(t('toast.cloudSaveFailed'));
+      return;
+    }
   }
+  state.settings = {address, mapsUrl, hours};
   persistSettingsLocal();
   overlay.remove();
   renderInfoBox();
@@ -1772,7 +1857,6 @@ function bindEvents(){
   document.getElementById('dashAddBaBtn').addEventListener('click', ()=>openBaModal(null));
   document.getElementById('dashAddCertBtn').addEventListener('click', ()=>openCertModal(null));
   document.getElementById('dashSaveTrustBtn').addEventListener('click', saveTrust);
-  document.getElementById('dashSaveGithubBtn').addEventListener('click', saveGithubToken);
   document.getElementById('certPrevBtn').addEventListener('click', ()=>scrollCertCarousel(-1));
   document.getElementById('certNextBtn').addEventListener('click', ()=>scrollCertCarousel(1));
   document.getElementById('bookNavBtn').addEventListener('click', scrollToBooking);
@@ -1783,11 +1867,11 @@ function bindEvents(){
   document.getElementById('cvBtn').addEventListener('click', openCvModal);
 }
 
-function init(){
+async function init(){
   bindEvents();
   initSupabase();
-  loadCategories();   // single call, guarded against re-entry
-  loadServices();     // single call, guarded against re-entry
+  await loadCategories(); // must resolve first: loadServices() seeds
+  await loadServices();   // default services against the real category uuid
   loadSettings();     // single call, guarded against re-entry
   loadBaResults();    // single call, guarded against re-entry
   loadCertificates(); // single call, guarded against re-entry

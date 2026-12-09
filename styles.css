@@ -374,9 +374,6 @@ footer .f-brand{font-family:var(--font-display);font-weight:800;color:#fff;margi
 .btn-primary.small{padding:7px 14px;font-size:.78rem;box-shadow:none;}
 .cat-empty{padding:14px 4px;color:var(--text-soft);font-size:.82rem;}
 
-/* GitHub token panel */
-.hint{font-size:.78rem;color:var(--text-soft);margin:0 0 14px;line-height:1.6;}
-
 /* service detail "mini-article" modal */
 .svc-detail-modal{text-align:center;}
 .svc-detail-img{
