@@ -337,7 +337,7 @@ const CV_CONTENT = {
 };
 
 let lang = 'ar';
-let supabase = null; // Supabase client, created only if CONFIG has credentials
+let sbClient = null; // Supabase client, created only if CONFIG has credentials
 
 const state = {
   categories: [],
@@ -991,15 +991,15 @@ function blobToDataUrl(blob){
    so the caller can surface a clear error instead of silently losing
    the image. */
 async function uploadImage(compressed, folder, filenameHint){
-  if(state.dataMode === 'supabase' && supabase){
+  if(state.dataMode === 'supabase' && sbClient){
     const uid = (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : `${Date.now()}-${Math.random().toString(36).slice(2)}`;
     const path = `${folder}/${uid}-${filenameHint||'img'}.webp`;
-    const { error } = await supabase.storage.from(CONFIG.STORAGE_BUCKET).upload(path, compressed, {contentType:'image/webp', upsert:true});
+    const { error } = await sbClient.storage.from(CONFIG.STORAGE_BUCKET).upload(path, compressed, {contentType:'image/webp', upsert:true});
     if(error){
       console.error('Supabase storage upload failed:', error);
       throw error;
     }
-    const { data: pub } = supabase.storage.from(CONFIG.STORAGE_BUCKET).getPublicUrl(path);
+    const { data: pub } = sbClient.storage.from(CONFIG.STORAGE_BUCKET).getPublicUrl(path);
     return pub.publicUrl;
   }
   return await blobToDataUrl(compressed);
@@ -1030,7 +1030,7 @@ async function handleImageUpload(e){
 /* ---- persistence: Supabase (if configured) or localStorage ---- */
 function initSupabase(){
   if(CONFIG.SUPABASE_URL && CONFIG.SUPABASE_ANON_KEY && window.supabase){
-    supabase = window.supabase.createClient(CONFIG.SUPABASE_URL, CONFIG.SUPABASE_ANON_KEY);
+    sbClient = window.supabase.createClient(CONFIG.SUPABASE_URL, CONFIG.SUPABASE_ANON_KEY);
     state.dataMode = 'supabase';
   } else {
     state.dataMode = 'local';
@@ -1054,7 +1054,7 @@ function cacheOrDefault(key, defaults){
    for the uuid foreign key) while looking like it worked locally. */
 async function seedDefaultCategories(){
   const seed = DEFAULT_CATEGORIES[0];
-  const { data, error } = await supabase.from('categories').insert({
+  const { data, error } = await sbClient.from('categories').insert({
     name_ar: seed.name_ar, name_en: seed.name_en, desc_ar: seed.desc_ar, desc_en: seed.desc_en
   }).select().single();
   if(error || !data){
@@ -1068,8 +1068,8 @@ async function loadCategories(){
   if(state.categoriesLoaded) return;
   state.categoriesLoaded = true;
 
-  if(state.dataMode === 'supabase' && supabase){
-    const { data, error } = await supabase.from('categories').select('*').order('created_at', {ascending:true});
+  if(state.dataMode === 'supabase' && sbClient){
+    const { data, error } = await sbClient.from('categories').select('*').order('created_at', {ascending:true});
     if(error){
       console.error('Supabase categories load failed:', error);
       state.categories = cacheOrDefault('hgc_categories', DEFAULT_CATEGORIES);
@@ -1095,7 +1095,7 @@ async function seedDefaultServices(categoryId){
     details_ar: s.details_ar || '', details_en: s.details_en || '',
     price: s.price, discount: s.discount || 0, duration_ar: s.duration_ar, duration_en: s.duration_en, image_url: null
   }));
-  const { data, error } = await supabase.from('services').insert(rows).select();
+  const { data, error } = await sbClient.from('services').insert(rows).select();
   if(error || !data){
     console.error('Supabase services seed failed:', error);
     return DEFAULT_SERVICES.slice();
@@ -1119,8 +1119,8 @@ async function loadServices(){
     imageUrl: row.image_url
   });
 
-  if(state.dataMode === 'supabase' && supabase){
-    const { data, error } = await supabase.from('services').select('*').order('created_at', {ascending:true});
+  if(state.dataMode === 'supabase' && sbClient){
+    const { data, error } = await sbClient.from('services').select('*').order('created_at', {ascending:true});
     if(error){
       console.error('Supabase services load failed:', error);
       state.services = cacheOrDefault('hgc_services', DEFAULT_SERVICES);
@@ -1148,8 +1148,8 @@ async function loadSettings(){
   const cachedSettings = localStorage.getItem('hgc_settings');
   const cachedOrFallback = cachedSettings ? JSON.parse(cachedSettings) : fallback;
 
-  if(state.dataMode === 'supabase' && supabase){
-    const { data, error } = await supabase.from('settings').select('*').eq('id', 1).maybeSingle();
+  if(state.dataMode === 'supabase' && sbClient){
+    const { data, error } = await sbClient.from('settings').select('*').eq('id', 1).maybeSingle();
     if(error){
       console.error('Supabase settings load failed:', error);
       state.settings = cachedOrFallback;
@@ -1167,8 +1167,8 @@ async function loadBaResults(){
   if(state.baLoaded) return; // guard against duplicate fetches on load
   state.baLoaded = true;
 
-  if(state.dataMode === 'supabase' && supabase){
-    const { data, error } = await supabase.from('before_after').select('*').order('created_at', {ascending:true});
+  if(state.dataMode === 'supabase' && sbClient){
+    const { data, error } = await sbClient.from('before_after').select('*').order('created_at', {ascending:true});
     if(error){
       console.error('Supabase before_after load failed:', error);
       state.baResults = cacheOrDefault('hgc_ba_results', DEFAULT_BA_RESULTS);
@@ -1187,8 +1187,8 @@ async function loadCertificates(){
   if(state.certLoaded) return; // guard against duplicate fetches on load
   state.certLoaded = true;
 
-  if(state.dataMode === 'supabase' && supabase){
-    const { data, error } = await supabase.from('certificates').select('*').order('created_at', {ascending:true});
+  if(state.dataMode === 'supabase' && sbClient){
+    const { data, error } = await sbClient.from('certificates').select('*').order('created_at', {ascending:true});
     if(error){
       console.error('Supabase certificates load failed:', error);
       state.certificates = cacheOrDefault('hgc_certificates', DEFAULT_CERTIFICATES);
@@ -1210,8 +1210,8 @@ async function loadTrust(){
   const cachedTrust = localStorage.getItem('hgc_trust');
   const cachedOrDefaultTrust = cachedTrust ? JSON.parse(cachedTrust) : {...CONFIG.DEFAULT_TRUST};
 
-  if(state.dataMode === 'supabase' && supabase){
-    const { data, error } = await supabase.from('trust_settings').select('*').eq('id', 1).maybeSingle();
+  if(state.dataMode === 'supabase' && sbClient){
+    const { data, error } = await sbClient.from('trust_settings').select('*').eq('id', 1).maybeSingle();
     if(error){
       console.error('Supabase trust_settings load failed:', error);
       state.trust = cachedOrDefaultTrust;
@@ -1263,8 +1263,8 @@ async function saveService(){
 
   if(state.editingServiceId){
     const idx = state.services.findIndex(s=>s.id===state.editingServiceId);
-    if(state.dataMode === 'supabase' && supabase){
-      const { error } = await supabase.from('services').update({
+    if(state.dataMode === 'supabase' && sbClient){
+      const { error } = await sbClient.from('services').update({
         category_id:data.categoryId, name_ar:data.name_ar, name_en:data.name_en, desc_ar:data.desc_ar, desc_en:data.desc_en,
         details_ar:data.details_ar, details_en:data.details_en,
         price:data.price, discount:data.discount, duration_ar:data.duration_ar, duration_en:data.duration_en,
@@ -1279,8 +1279,8 @@ async function saveService(){
     if(idx>-1) state.services[idx] = {...state.services[idx], ...data};
   } else {
     let newSvc;
-    if(state.dataMode === 'supabase' && supabase){
-      const { data: inserted, error } = await supabase.from('services').insert({
+    if(state.dataMode === 'supabase' && sbClient){
+      const { data: inserted, error } = await sbClient.from('services').insert({
         category_id:data.categoryId, name_ar:data.name_ar, name_en:data.name_en, desc_ar:data.desc_ar, desc_en:data.desc_en,
         details_ar:data.details_ar, details_en:data.details_en,
         price:data.price, discount:data.discount, duration_ar:data.duration_ar, duration_en:data.duration_en,
@@ -1304,8 +1304,8 @@ async function saveService(){
 }
 
 async function deleteService(id){
-  if(state.dataMode === 'supabase' && supabase){
-    const { error } = await supabase.from('services').delete().eq('id', id);
+  if(state.dataMode === 'supabase' && sbClient){
+    const { error } = await sbClient.from('services').delete().eq('id', id);
     if(error){
       console.error('Supabase service delete failed:', error);
       showToast(t('toast.cloudDeleteFailed'));
@@ -1363,8 +1363,8 @@ async function saveCategory(){
   };
 
   if(state.editingCategoryId){
-    if(state.dataMode === 'supabase' && supabase){
-      const { error } = await supabase.from('categories').update(data).eq('id', state.editingCategoryId);
+    if(state.dataMode === 'supabase' && sbClient){
+      const { error } = await sbClient.from('categories').update(data).eq('id', state.editingCategoryId);
       if(error){
         console.error('Supabase category update failed:', error);
         showToast(t('toast.cloudSaveFailed'));
@@ -1375,8 +1375,8 @@ async function saveCategory(){
     if(idx>-1) state.categories[idx] = {...state.categories[idx], ...data};
   } else {
     let newCat;
-    if(state.dataMode === 'supabase' && supabase){
-      const { data: inserted, error } = await supabase.from('categories').insert(data).select().single();
+    if(state.dataMode === 'supabase' && sbClient){
+      const { data: inserted, error } = await sbClient.from('categories').insert(data).select().single();
       if(error || !inserted){
         console.error('Supabase category insert failed:', error);
         showToast(t('toast.cloudSaveFailed'));
@@ -1398,8 +1398,8 @@ async function deleteCategory(id){
   if(state.categories.length <= 1){ showToast(t('toast.categoryLastOne')); return; }
   const hasServices = state.services.some(s=>s.categoryId===id);
   if(hasServices){ showToast(t('toast.categoryHasServices')); return; }
-  if(state.dataMode === 'supabase' && supabase){
-    const { error } = await supabase.from('categories').delete().eq('id', id);
+  if(state.dataMode === 'supabase' && sbClient){
+    const { error } = await sbClient.from('categories').delete().eq('id', id);
     if(error){
       console.error('Supabase category delete failed:', error);
       showToast(t('toast.cloudDeleteFailed'));
@@ -1495,8 +1495,8 @@ async function saveBa(){
 
   if(state.editingBaId){
     const idx = state.baResults.findIndex(x=>x.id===state.editingBaId);
-    if(state.dataMode === 'supabase' && supabase){
-      const { error } = await supabase.from('before_after').update({
+    if(state.dataMode === 'supabase' && sbClient){
+      const { error } = await sbClient.from('before_after').update({
         title_ar:data.title_ar, title_en:data.title_en,
         before_url:data.beforeUrl || (idx>-1 ? state.baResults[idx].beforeUrl : null) || null,
         after_url:data.afterUrl || (idx>-1 ? state.baResults[idx].afterUrl : null) || null
@@ -1510,8 +1510,8 @@ async function saveBa(){
     if(idx>-1) state.baResults[idx] = {...state.baResults[idx], ...data};
   } else {
     let newItem;
-    if(state.dataMode === 'supabase' && supabase){
-      const { data: inserted, error } = await supabase.from('before_after').insert({
+    if(state.dataMode === 'supabase' && sbClient){
+      const { data: inserted, error } = await sbClient.from('before_after').insert({
         title_ar:data.title_ar, title_en:data.title_en,
         before_url:data.beforeUrl || null, after_url:data.afterUrl || null
       }).select().single();
@@ -1533,8 +1533,8 @@ async function saveBa(){
 }
 
 async function deleteBa(id){
-  if(state.dataMode === 'supabase' && supabase){
-    const { error } = await supabase.from('before_after').delete().eq('id', id);
+  if(state.dataMode === 'supabase' && sbClient){
+    const { error } = await sbClient.from('before_after').delete().eq('id', id);
     if(error){
       console.error('Supabase before/after delete failed:', error);
       showToast(t('toast.cloudDeleteFailed'));
@@ -1620,8 +1620,8 @@ async function saveCert(){
 
   if(state.editingCertId){
     const idx = state.certificates.findIndex(x=>x.id===state.editingCertId);
-    if(state.dataMode === 'supabase' && supabase){
-      const { error } = await supabase.from('certificates').update({
+    if(state.dataMode === 'supabase' && sbClient){
+      const { error } = await sbClient.from('certificates').update({
         title_ar:data.title_ar, title_en:data.title_en, issuer_ar:data.issuer_ar, issuer_en:data.issuer_en,
         image_url:data.imageUrl || (idx>-1 ? state.certificates[idx].imageUrl : null) || null
       }).eq('id', state.editingCertId);
@@ -1634,8 +1634,8 @@ async function saveCert(){
     if(idx>-1) state.certificates[idx] = {...state.certificates[idx], ...data};
   } else {
     let newItem;
-    if(state.dataMode === 'supabase' && supabase){
-      const { data: inserted, error } = await supabase.from('certificates').insert({
+    if(state.dataMode === 'supabase' && sbClient){
+      const { data: inserted, error } = await sbClient.from('certificates').insert({
         title_ar:data.title_ar, title_en:data.title_en, issuer_ar:data.issuer_ar, issuer_en:data.issuer_en,
         image_url:data.imageUrl || null
       }).select().single();
@@ -1657,8 +1657,8 @@ async function saveCert(){
 }
 
 async function deleteCert(id){
-  if(state.dataMode === 'supabase' && supabase){
-    const { error } = await supabase.from('certificates').delete().eq('id', id);
+  if(state.dataMode === 'supabase' && sbClient){
+    const { error } = await sbClient.from('certificates').delete().eq('id', id);
     if(error){
       console.error('Supabase certificate delete failed:', error);
       showToast(t('toast.cloudDeleteFailed'));
@@ -1679,8 +1679,8 @@ async function saveTrust(){
     cases: document.getElementById('t_cases').value.trim() || CONFIG.DEFAULT_TRUST.cases,
     rating: document.getElementById('t_rating').value.trim() || CONFIG.DEFAULT_TRUST.rating
   };
-  if(state.dataMode === 'supabase' && supabase){
-    const { error } = await supabase.from('trust_settings').upsert({id:1, years:trust.years, cases:trust.cases, rating:trust.rating});
+  if(state.dataMode === 'supabase' && sbClient){
+    const { error } = await sbClient.from('trust_settings').upsert({id:1, years:trust.years, cases:trust.cases, rating:trust.rating});
     if(error){
       console.error('Supabase trust_settings save failed:', error);
       showToast(t('toast.cloudSaveFailed'));
@@ -1744,8 +1744,8 @@ async function saveSettings(){
     close: row.querySelector('.h-close').value,
     closed: row.querySelector('.h-closed').checked
   }));
-  if(state.dataMode === 'supabase' && supabase){
-    const { error } = await supabase.from('settings').upsert({id:1, address, maps_url:mapsUrl, hours});
+  if(state.dataMode === 'supabase' && sbClient){
+    const { error } = await sbClient.from('settings').upsert({id:1, address, maps_url:mapsUrl, hours});
     if(error){
       console.error('Supabase settings save failed:', error);
       showToast(t('toast.cloudSaveFailed'));
