@@ -3,7 +3,9 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>مركز هيذي جلو | Heathy Glow Center</title>
+<title>مركز هيلثي جلو | Heathy Glow Center</title>
+<link rel="icon" type="image/jpeg" href="logo.jpeg">
+<link rel="apple-touch-icon" href="logo.jpeg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;700;800&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
@@ -19,7 +21,7 @@
         <svg viewBox="0 0 24 24" fill="none"><path d="M4 21V9.5L12 4l8 5.5V21H14v-6h-4v6H4z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M9.5 21v-4a2.5 2.5 0 0 1 5 0v4" stroke="currentColor" stroke-width="1.8"/></svg>
       </button>
     </div>
-    <div class="brand"><span class="dot"></span><span data-i18n="brand">مركز هيذي جلو</span></div>
+    <div class="brand"><img src="logo.jpeg" alt="" class="brand-logo"><span data-i18n="brand">مركز هيلثي جلو</span></div>
     <div class="topbar-right">
       <button class="dash-link hide" id="dashNavBtn" data-i18n="nav.dashboard">لوحة التحكم</button>
       <button class="nav-cta" id="bookNavBtn" data-i18n="nav.book">احجزي الآن</button>
@@ -35,7 +37,7 @@
       <div>
         <span class="badge">✨ <span data-i18n="hero.badge">عناية ببشرتك تبدأ من هنا</span></span>
         <h1 data-i18n="hero.title">إشراقة بشرتك <span data-i18n="hero.titleAccent">تبدأ معنا</span></h1>
-        <p class="lead" data-i18n="hero.lead">مركز هيذي جلو للعناية بالبشرة والجمال، نقدم جلسات تجميلية وعلاجية بأعلى معايير التعقيم باستخدام أجهزة معتمدة وفريق متخصص.</p>
+        <p class="lead" data-i18n="hero.lead">مركز هيلثي جلو للعناية بالبشرة والجمال، نقدم جلسات تجميلية وعلاجية بأعلى معايير التعقيم باستخدام أجهزة معتمدة وفريق متخصص.</p>
         <div class="hero-ctas">
           <button class="btn-primary" id="heroBookBtn" data-i18n="hero.ctaPrimary">احجزي استشارتك المجانية</button>
           <button class="btn-ghost" id="heroServicesBtn" data-i18n="hero.ctaGhost">تعرفي على خدماتنا</button>
@@ -47,11 +49,12 @@
         </div>
       </div>
       <div class="hero-card">
-        <div class="hero-card-top">
-          <div class="hero-ring">🌸</div>
-          <div class="hero-stat"><b id="heroYears">+8</b><span data-i18n="hero.yearsLabel">سنوات خبرة</span></div>
+        <div class="doctor-photo-wrap">
+          <img src="nagla.jpeg" alt="" class="doctor-photo">
+          <div class="doctor-name-tag" data-i18n="doctor.name">دكتورة نجلاء إبراهيم السيد</div>
         </div>
-        <div class="hero-card-bottom">
+        <div class="hero-card-stats">
+          <div class="hero-stat"><b id="heroYears">+8</b><span data-i18n="hero.yearsLabel">سنوات خبرة</span></div>
           <div class="hero-stat"><b id="heroCases">+1200</b><span data-i18n="hero.casesLabel">حالة ناجحة</span></div>
           <div class="hero-stat"><b id="heroRating">4.9★</b><span data-i18n="hero.ratingLabel">تقييم العميلات</span></div>
         </div>
@@ -67,7 +70,7 @@
         <h2 data-i18n="services.title">خدمات العناية والتجميل</h2>
         <p data-i18n="services.sub">اختاري الخدمة المناسبة لبشرتك وأكملي حجزك خلال دقائق</p>
       </div>
-      <div class="svc-grid" id="serviceGrid"></div>
+      <div id="serviceCategories"></div>
     </div>
   </section>
 
@@ -78,7 +81,6 @@
         <span class="eyebrow" data-i18n="ba.eyebrow">نتائج حقيقية</span>
         <h2 data-i18n="ba.title">قبل وبعد</h2>
       </div>
-      <p class="ba-note" data-i18n="ba.note">ملاحظة: الصور المعروضة توضيحية مؤقتًا إلى أن تتم إضافة حالات حقيقية موثقة وموافق عليها من العميلات.</p>
       <div class="ba-grid" id="baGrid"></div>
     </div>
   </section>
@@ -96,7 +98,9 @@
         <div class="stat-card"><b id="statRatingFront">4.9</b><span data-i18n="cred.rating">تقييم من 5</span></div>
         <div class="stat-card"><b>100%</b><span data-i18n="cred.sterile">تعقيم كامل</span></div>
       </div>
-      <div class="cert-grid" id="certGrid"></div>
+      <div class="cert-marquee" id="certMarquee">
+        <div class="cert-track" id="certTrack"></div>
+      </div>
     </div>
   </section>
 
@@ -153,9 +157,13 @@
 </main>
 
 <footer>
-  <div class="wrap">
-    <div class="f-brand" data-i18n="brand">مركز هيذي جلو</div>
-    <div data-i18n="footer.tagline">عنايتك بشرتك، أولويتنا</div>
+  <div class="wrap footer-grid">
+    <button class="cv-btn" id="cvBtn" data-i18n="footer.cv">السيرة الذاتية</button>
+    <div class="footer-center">
+      <div class="f-brand" data-i18n="brand">مركز هيلثي جلو</div>
+      <div data-i18n="footer.tagline">عنايتك بشرتك، أولويتنا</div>
+    </div>
+    <div class="footer-spacer"></div>
   </div>
 </footer>
 
@@ -176,16 +184,13 @@
       <div class="dash-stat"><b id="statRatingDash">4.9★</b><span data-i18n="dash.statRating">متوسط التقييم</span></div>
       <div class="dash-stat"><b id="statMode">—</b><span data-i18n="dash.statMode">وضع البيانات</span></div>
     </div>
+
     <div class="dash-panel">
-      <div class="dash-panel-head"><h3 style="margin:0" data-i18n="dash.listTitle">قائمة الخدمات</h3></div>
-      <div class="dash-row head">
-        <span></span>
-        <span data-i18n="dash.colName">الاسم</span>
-        <span data-i18n="dash.colPrice">السعر</span>
-        <span class="col-dur" data-i18n="dash.colDuration">المدة</span>
-        <span class="col-edit"></span>
+      <div class="dash-panel-head">
+        <h3 style="margin:0" data-i18n="dash.catTitle">تصنيفات وخدمات العناية</h3>
+        <button class="btn-primary" id="dashAddCatBtn" data-i18n="dash.addCategory">+ إضافة تصنيف</button>
       </div>
-      <div id="dashServiceList"></div>
+      <div id="dashCategoryList"></div>
     </div>
 
     <div class="dash-panel" style="margin-top:22px">
@@ -210,6 +215,16 @@
         <button class="btn-primary" id="dashAddCertBtn" data-i18n="dash.addCert">+ إضافة شهادة</button>
       </div>
       <div id="dashCertList"></div>
+    </div>
+
+    <div class="dash-panel" style="margin-top:22px">
+      <div class="dash-panel-head"><h3 style="margin:0" data-i18n="dash.githubTitle">رفع الصور إلى GitHub</h3></div>
+      <p class="hint" data-i18n="dash.githubHint">أدخلي Personal Access Token لحسابك على GitHub لرفع صور الخدمات ونتائج قبل/بعد مباشرة إلى مستودع الموقع. بدون الرمز ستظهر الصور كمعاينة محلية فقط في هذا المتصفح.</p>
+      <div class="field"><label data-i18n="dash.githubTokenLabel">GitHub Personal Access Token</label><input id="githubTokenInput" type="password" placeholder="ghp_xxxxxxxxxxxxxxxxxxxx"></div>
+      <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap">
+        <button class="btn-save" id="dashSaveGithubBtn" style="width:auto;padding:12px 24px" data-i18n="dash.githubSave">حفظ الرمز</button>
+        <span id="githubStatus" class="hint" style="margin:0"></span>
+      </div>
     </div>
   </div>
 </div>

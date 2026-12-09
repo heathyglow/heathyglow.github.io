@@ -13,6 +13,13 @@ const CONFIG = {
   WHATSAPP_NUMBER: "201094875424",
   ADMIN_PASSCODE: "00000",
 
+  // GitHub repo used for storing uploaded media (Before/After, services,
+  // certificates) via the Contents API when a Personal Access Token is
+  // saved from the Dashboard. Without a token, uploads fall back to a
+  // local browser preview only.
+  GITHUB_REPO: "heathyglow/heathyglow.github.io",
+  GITHUB_BRANCH: "main",
+
   // Temporary placeholders — update from the Dashboard once the clinic's
   // final address and Google Maps link are available.
   CLINIC_ADDRESS: "القاهرة، مصر — عنوان مؤقت، يتم تحديثه قريبًا",
@@ -35,17 +42,17 @@ const CONFIG = {
 /* ===================== i18n ===================== */
 const STRINGS = {
   ar: {
-    "brand":"مركز هيذي جلو",
+    "brand":"مركز هيلثي جلو",
+    "doctor.name":"دكتورة نجلاء إبراهيم السيد",
     "nav.dashboard":"لوحة التحكم","nav.book":"احجزي الآن",
     "hero.badge":"عناية ببشرتك تبدأ من هنا",
     "hero.title":"إشراقة بشرتك ","hero.titleAccent":"تبدأ معنا",
-    "hero.lead":"مركز هيذي جلو للعناية بالبشرة والجمال، نقدم جلسات تجميلية وعلاجية بأعلى معايير التعقيم باستخدام أجهزة معتمدة وفريق متخصص.",
+    "hero.lead":"مركز هيلثي جلو للعناية بالبشرة والجمال، نقدم جلسات تجميلية وعلاجية بأعلى معايير التعقيم باستخدام أجهزة معتمدة وفريق متخصص.",
     "hero.ctaPrimary":"احجزي استشارتك المجانية","hero.ctaGhost":"تعرفي على خدماتنا",
     "hero.yearsLabel":"سنوات خبرة","hero.casesLabel":"حالة ناجحة","hero.ratingLabel":"تقييم العميلات",
     "pill.sterile":"تعقيم كامل","pill.devices":"أجهزة معتمدة","pill.consult":"استشارة أولية",
     "services.eyebrow":"خدماتنا","services.title":"خدمات العناية والتجميل","services.sub":"اختاري الخدمة المناسبة لبشرتك وأكملي حجزك خلال دقائق",
     "ba.eyebrow":"نتائج حقيقية","ba.title":"قبل وبعد",
-    "ba.note":"ملاحظة: الصور المعروضة توضيحية مؤقتًا إلى أن تتم إضافة حالات حقيقية موثقة وموافق عليها من العميلات.",
     "ba.before":"قبل","ba.after":"بعد","ba.case1":"تفتيح البشرة وتوحيد اللون","ba.case2":"نضارة وشد البشرة",
     "cred.eyebrow":"موثوقية","cred.title":"شهاداتنا وإنجازاتنا",
     "cred.years":"سنوات خبرة","cred.cases":"حالة تمت بنجاح","cred.rating":"تقييم من 5","cred.sterile":"تعقيم كامل",
@@ -56,7 +63,7 @@ const STRINGS = {
     "book.timeCustomOption":"وقت آخر (حددي في الحقل)",
     "info.locationTitle":"الموقع","info.locationValue":"القاهرة، مصر — يتم تأكيد العنوان بالتفصيل عبر واتساب",
     "info.hoursTitle":"ساعات العمل","info.whatsappTitle":"تواصل مباشر",
-    "footer.tagline":"عنايتك بشرتك، أولويتنا",
+    "footer.tagline":"عنايتك بشرتك، أولويتنا","footer.cv":"السيرة الذاتية",
     "dash.back":"رجوع للموقع","dash.title":"لوحة التحكم","dash.addNew":"+ إضافة خدمة جديدة","dash.editSettings":"تعديل الموقع والمواعيد",
     "dash.statServices":"عدد الخدمات","dash.statCases":"حالة ناجحة","dash.statRating":"متوسط التقييم","dash.statMode":"وضع البيانات",
     "dash.listTitle":"قائمة الخدمات","dash.colName":"الاسم","dash.colPrice":"السعر","dash.colDuration":"المدة",
@@ -65,7 +72,8 @@ const STRINGS = {
     "modal.descAr":"وصف مختصر (عربي)","modal.descEn":"وصف مختصر (إنجليزي)",
     "modal.price":"السعر الأساسي (جنيه)","modal.duration":"المدة (مثال: 45 دقيقة)","modal.discount":"نسبة الخصم % (1-100، اتركي فارغًا لعدم وجود خصم)",
     "modal.upload":"رفع صورة الخدمة — سيتم ضغطها تلقائيًا (WebP)",
-    "modal.cancel":"إلغاء","modal.save":"حفظ","modal.delete":"حذف",
+    "modal.category":"التصنيف",
+    "modal.cancel":"إلغاء","modal.save":"حفظ","modal.delete":"حذف","modal.close":"إغلاق",
     "edit":"تعديل",
     "toast.saved":"تم الحفظ بنجاح","toast.deleted":"تم حذف الخدمة","toast.selectService":"يرجى اختيار الخدمة أولاً",
     "toast.selectDate":"يرجى اختيار التاريخ","toast.selectTime":"يرجى اختيار الوقت أو كتابته",
@@ -81,16 +89,33 @@ const STRINGS = {
     "dash.trustTitle":"الثقة والإنجازات","dash.trustYears":"سنوات الخبرة","dash.trustCases":"عدد الحالات الناجحة",
     "dash.trustRating":"التقييم","dash.trustSave":"حفظ الإنجازات",
     "dash.certListTitle":"الشهادات","dash.addCert":"+ إضافة شهادة",
+    "dash.catTitle":"تصنيفات وخدمات العناية","dash.addCategory":"+ إضافة تصنيف","dash.addServiceToCat":"+ إضافة خدمة",
+    "dash.catEmpty":"لا توجد خدمات في هذا التصنيف بعد",
+    "dash.githubTitle":"رفع الصور إلى GitHub","dash.githubTokenLabel":"GitHub Personal Access Token","dash.githubSave":"حفظ الرمز",
+    "dash.githubHint":"أدخلي Personal Access Token لحسابك على GitHub لرفع صور الخدمات ونتائج قبل/بعد مباشرة إلى مستودع الموقع. بدون الرمز ستظهر الصور كمعاينة محلية فقط في هذا المتصفح.",
+    "dash.githubConnected":"متصل بـ GitHub ✓","dash.githubNotConnected":"غير متصل — سيتم استخدام معاينة محلية فقط",
     "ba.modalAddTitle":"إضافة نتيجة جديدة","ba.modalEditTitle":"تعديل النتيجة",
     "ba.titleAr":"عنوان الحالة (عربي)","ba.titleEn":"عنوان الحالة (إنجليزي)",
     "ba.beforeUpload":"صورة قبل","ba.afterUpload":"صورة بعد",
     "cert.modalAddTitle":"إضافة شهادة جديدة","cert.modalEditTitle":"تعديل الشهادة",
     "cert.title":"عنوان الشهادة","cert.issuer":"الجهة المانحة","cert.upload":"صورة الشهادة (اختياري)",
+    "cat.modalAddTitle":"إضافة تصنيف جديد","cat.modalEditTitle":"تعديل التصنيف",
+    "cat.nameAr":"اسم التصنيف (عربي)","cat.nameEn":"اسم التصنيف (إنجليزي)",
+    "cat.descAr":"وصف مختصر (عربي)","cat.descEn":"وصف مختصر (إنجليزي)",
     "toast.trustSaved":"تم حفظ الثقة والإنجازات","toast.baSaved":"تم حفظ النتيجة","toast.baDeleted":"تم حذف النتيجة",
-    "toast.certSaved":"تم حفظ الشهادة","toast.certDeleted":"تم حذف الشهادة"
+    "toast.certSaved":"تم حفظ الشهادة","toast.certDeleted":"تم حذف الشهادة",
+    "toast.categorySaved":"تم حفظ التصنيف","toast.categoryDeleted":"تم حذف التصنيف",
+    "toast.categoryHasServices":"لا يمكن حذف تصنيف يحتوي على خدمات، يرجى نقل أو حذف خدماته أولاً",
+    "toast.categoryLastOne":"يجب أن يبقى تصنيف واحد على الأقل",
+    "toast.githubSaved":"تم حفظ إعدادات GitHub",
+    "cv.certifications":"الشهادات","cv.certNutrition":"التغذية وعلوم الحميات","cv.certAesthetics":"التجميل والعناية بالبشرة",
+    "cv.certFitness":"اللياقة والرياضة","cv.certManagement":"الإدارة",
+    "cv.techSkills":"المهارات التقنية","cv.personalSkills":"المهارات الشخصية","cv.personalData":"البيانات الشخصية",
+    "cv.placeholder":"سيتم إضافة هذا المحتوى من لوحة التحكم قريبًا"
   },
   en: {
     "brand":"Heathy Glow Center",
+    "doctor.name":"Dr. Naglaa Ibrahim Elsayed",
     "nav.dashboard":"Dashboard","nav.book":"Book Now",
     "hero.badge":"Your skin's glow starts here",
     "hero.title":"Your Skin's Glow ","hero.titleAccent":"Starts With Us",
@@ -100,7 +125,6 @@ const STRINGS = {
     "pill.sterile":"Full Sterilization","pill.devices":"Certified Devices","pill.consult":"Initial Consultation",
     "services.eyebrow":"Our Services","services.title":"Skincare & Beauty Services","services.sub":"Choose the right service for your skin and complete your booking in minutes",
     "ba.eyebrow":"Real Results","ba.title":"Before & After",
-    "ba.note":"Note: sample visuals shown are illustrative until real, approved client cases are added.",
     "ba.before":"Before","ba.after":"After","ba.case1":"Skin brightening & tone evening","ba.case2":"Radiance & skin firming",
     "cred.eyebrow":"Trust","cred.title":"Credentials & Achievements",
     "cred.years":"Years of Experience","cred.cases":"Successful Cases","cred.rating":"Rating out of 5","cred.sterile":"Full Sterilization",
@@ -111,7 +135,7 @@ const STRINGS = {
     "book.timeCustomOption":"Other time (specify below)",
     "info.locationTitle":"Location","info.locationValue":"Cairo, Egypt — full address confirmed via WhatsApp",
     "info.hoursTitle":"Working Hours","info.whatsappTitle":"Direct Contact",
-    "footer.tagline":"Your skin care, our priority",
+    "footer.tagline":"Your skin care, our priority","footer.cv":"CV",
     "dash.back":"Back to site","dash.title":"Dashboard","dash.addNew":"+ Add New Service","dash.editSettings":"Edit Location & Hours",
     "dash.statServices":"Total Services","dash.statCases":"Successful Cases","dash.statRating":"Average Rating","dash.statMode":"Data Mode",
     "dash.listTitle":"Services List","dash.colName":"Name","dash.colPrice":"Price","dash.colDuration":"Duration",
@@ -120,7 +144,8 @@ const STRINGS = {
     "modal.descAr":"Short description (Arabic)","modal.descEn":"Short description (English)",
     "modal.price":"Base price (EGP)","modal.duration":"Duration (e.g. 45 min)","modal.discount":"Discount % (1-100, leave blank for none)",
     "modal.upload":"Upload service image — auto-compressed (WebP)",
-    "modal.cancel":"Cancel","modal.save":"Save","modal.delete":"Delete",
+    "modal.category":"Category",
+    "modal.cancel":"Cancel","modal.save":"Save","modal.delete":"Delete","modal.close":"Close",
     "edit":"Edit",
     "toast.saved":"Saved successfully","toast.deleted":"Service deleted","toast.selectService":"Please select a service first",
     "toast.selectDate":"Please choose a date","toast.selectTime":"Please choose or enter a time",
@@ -136,13 +161,29 @@ const STRINGS = {
     "dash.trustTitle":"Trust & Credentials","dash.trustYears":"Years of Experience","dash.trustCases":"Successful Cases Count",
     "dash.trustRating":"Rating","dash.trustSave":"Save Achievements",
     "dash.certListTitle":"Certificates","dash.addCert":"+ Add Certificate",
+    "dash.catTitle":"Service Categories","dash.addCategory":"+ Add Category","dash.addServiceToCat":"+ Add Service",
+    "dash.catEmpty":"No services in this category yet",
+    "dash.githubTitle":"Upload Media to GitHub","dash.githubTokenLabel":"GitHub Personal Access Token","dash.githubSave":"Save Token",
+    "dash.githubHint":"Enter a GitHub Personal Access Token to upload service photos and Before/After results directly to the site's repository. Without a token, images show as a local preview in this browser only.",
+    "dash.githubConnected":"Connected to GitHub ✓","dash.githubNotConnected":"Not connected — local preview only",
     "ba.modalAddTitle":"Add New Result","ba.modalEditTitle":"Edit Result",
     "ba.titleAr":"Case title (Arabic)","ba.titleEn":"Case title (English)",
     "ba.beforeUpload":"Before photo","ba.afterUpload":"After photo",
     "cert.modalAddTitle":"Add New Certificate","cert.modalEditTitle":"Edit Certificate",
     "cert.title":"Certificate title","cert.issuer":"Issuing body","cert.upload":"Certificate image (optional)",
+    "cat.modalAddTitle":"Add New Category","cat.modalEditTitle":"Edit Category",
+    "cat.nameAr":"Category name (Arabic)","cat.nameEn":"Category name (English)",
+    "cat.descAr":"Short description (Arabic)","cat.descEn":"Short description (English)",
     "toast.trustSaved":"Trust & credentials saved","toast.baSaved":"Result saved","toast.baDeleted":"Result deleted",
-    "toast.certSaved":"Certificate saved","toast.certDeleted":"Certificate deleted"
+    "toast.certSaved":"Certificate saved","toast.certDeleted":"Certificate deleted",
+    "toast.categorySaved":"Category saved","toast.categoryDeleted":"Category deleted",
+    "toast.categoryHasServices":"Can't delete a category that still has services — move or delete them first",
+    "toast.categoryLastOne":"At least one category must remain",
+    "toast.githubSaved":"GitHub settings saved",
+    "cv.certifications":"Certifications","cv.certNutrition":"Nutrition & Dietetics","cv.certAesthetics":"Aesthetics & Skin Care",
+    "cv.certFitness":"Fitness & Sports","cv.certManagement":"Management",
+    "cv.techSkills":"Technical Skills","cv.personalSkills":"Personal Skills","cv.personalData":"Personal Data",
+    "cv.placeholder":"This content will be added from the Dashboard soon"
   }
 };
 
@@ -172,13 +213,17 @@ const PLACEHOLDER_IMG = "data:image/svg+xml;utf8," + encodeURIComponent(
    </svg>`
 );
 
+const DEFAULT_CATEGORIES = [
+  {id:'cat_default', name_ar:'العناية بالبشرة والتجميل', name_en:'Skincare & Aesthetics', desc_ar:'جلسات تجميلية وعلاجية متكاملة للعناية الكاملة ببشرتك', desc_en:'Comprehensive cosmetic and therapeutic sessions for complete skin care'}
+];
+
 const DEFAULT_SERVICES = [
-  {id:'d1', name_ar:'تنظيف بشرة عميق', name_en:'Deep Facial Cleansing', desc_ar:'تنظيف وتقشير لبشرة نضرة وخالية من الشوائب', desc_en:'Deep cleansing & exfoliation for fresh, clear skin', price:450, discount:0, duration_ar:'45 دقيقة', duration_en:'45 min'},
-  {id:'d2', name_ar:'هيدرافيشل', name_en:'HydraFacial', desc_ar:'ترطيب وتجديد الخلايا بتقنية الهيدرافيشل الحديثة', desc_en:'Hydration & cell renewal with modern HydraFacial tech', price:900, discount:10, duration_ar:'60 دقيقة', duration_en:'60 min'},
-  {id:'d3', name_ar:'تقشير كيميائي', name_en:'Chemical Peel', desc_ar:'تفتيح وتوحيد لون البشرة وتقليل التصبغات', desc_en:'Brightening, even tone & pigmentation reduction', price:600, discount:0, duration_ar:'30 دقيقة', duration_en:'30 min'},
-  {id:'d4', name_ar:'شد البشرة بالراديو فريكونسي', name_en:'RF Skin Tightening', desc_ar:'شد وتجديد نضارة البشرة دون جراحة', desc_en:'Non-surgical skin tightening & rejuvenation', price:1200, discount:15, duration_ar:'50 دقيقة', duration_en:'50 min'},
-  {id:'d5', name_ar:'ميزوثيرابي للوجه', name_en:'Facial Mesotherapy', desc_ar:'تغذية البشرة بالفيتامينات لإشراقة فورية', desc_en:'Vitamin infusion for instant skin radiance', price:750, discount:0, duration_ar:'40 دقيقة', duration_en:'40 min'},
-  {id:'d6', name_ar:'جلسة نضارة بالليزر', name_en:'Laser Glow Session', desc_ar:'تحسين ملمس البشرة ومعالجة آثار الحبوب', desc_en:'Improves skin texture and treats acne marks', price:1000, discount:0, duration_ar:'55 دقيقة', duration_en:'55 min'}
+  {id:'d1', categoryId:'cat_default', name_ar:'تنظيف بشرة عميق', name_en:'Deep Facial Cleansing', desc_ar:'تنظيف وتقشير لبشرة نضرة وخالية من الشوائب', desc_en:'Deep cleansing & exfoliation for fresh, clear skin', price:450, discount:0, duration_ar:'45 دقيقة', duration_en:'45 min'},
+  {id:'d2', categoryId:'cat_default', name_ar:'هيدرافيشل', name_en:'HydraFacial', desc_ar:'ترطيب وتجديد الخلايا بتقنية الهيدرافيشل الحديثة', desc_en:'Hydration & cell renewal with modern HydraFacial tech', price:900, discount:10, duration_ar:'60 دقيقة', duration_en:'60 min'},
+  {id:'d3', categoryId:'cat_default', name_ar:'تقشير كيميائي', name_en:'Chemical Peel', desc_ar:'تفتيح وتوحيد لون البشرة وتقليل التصبغات', desc_en:'Brightening, even tone & pigmentation reduction', price:600, discount:0, duration_ar:'30 دقيقة', duration_en:'30 min'},
+  {id:'d4', categoryId:'cat_default', name_ar:'شد البشرة بالراديو فريكونسي', name_en:'RF Skin Tightening', desc_ar:'شد وتجديد نضارة البشرة دون جراحة', desc_en:'Non-surgical skin tightening & rejuvenation', price:1200, discount:15, duration_ar:'50 دقيقة', duration_en:'50 min'},
+  {id:'d5', categoryId:'cat_default', name_ar:'ميزوثيرابي للوجه', name_en:'Facial Mesotherapy', desc_ar:'تغذية البشرة بالفيتامينات لإشراقة فورية', desc_en:'Vitamin infusion for instant skin radiance', price:750, discount:0, duration_ar:'40 دقيقة', duration_en:'40 min'},
+  {id:'d6', categoryId:'cat_default', name_ar:'جلسة نضارة بالليزر', name_en:'Laser Glow Session', desc_ar:'تحسين ملمس البشرة ومعالجة آثار الحبوب', desc_en:'Improves skin texture and treats acne marks', price:1000, discount:0, duration_ar:'55 دقيقة', duration_en:'55 min'}
 ];
 
 /* Seed before/after results — illustrative placeholders until real,
@@ -207,10 +252,99 @@ const PLACEHOLDER_BA_IMG = "data:image/svg+xml;utf8," + encodeURIComponent(
    </svg>`
 );
 
+/* Structured CV content for the footer "CV" modal. Placeholder sections
+   are kept clearly marked until the real content is supplied, then this
+   object is the only thing that needs updating. */
+const CV_CONTENT = {
+  ar: {
+    certSections: [
+      {key:'cv.certNutrition', items:[
+        'دبلومة التغذية الشاملة (الإكلينيكية، الرياضية، تغذية الأطفال، إدارة السمنة) | EIF للتدريب والاستشارات',
+        'دبلومة مهنية في إدارة التغذية العلاجية | أكاديمية السادات للعلوم الإدارية',
+        'دورة تدريبية في إدارة السمنة ونقص الوزن | مركز التدريب والبحوث، مجلس الوحدة الاقتصادية العربية',
+        'شهادة خبرة عملية في التغذية العلاجية (72 ساعة تدريبية مع أطباء) | EIF للتدريب والاستشارات'
+      ]},
+      {key:'cv.certAesthetics', items:[
+        'دبلومة مهنية في العناية بالبشرة (بتقدير: امتياز) | معهد الفيحاء، دبي (2025)',
+        'شهادة حضور - مؤتمر ملتقى خبراء التجميل | القاهرة (2024)'
+      ]},
+      {key:'cv.certFitness', items:[
+        'الدورة الأساسية للمدربين (تخصص اللياقة البدنية) | النقابة العامة للمهن الرياضية (2022)',
+        'رخصة مدرب لياقة بدنية | نقابة المهن الرياضية المصرية'
+      ]},
+      {key:'cv.certManagement', items:[
+        'شهادة في إدارة الموارد البشرية (HRM) | مركز علوم الحاسب وتكنولوجيا المعلومات للتدريب'
+      ]}
+    ],
+    techSkills: [
+      'تخطيط التغذية الإكلينيكية والرياضية',
+      'الميزوثيرابي وإجراءات التجميل',
+      'تصميم البرامج الرياضية وتحليل تكوين الجسم',
+      'إدارة الأمراض المزمنة (السكري، ارتفاع ضغط الدم)',
+      'إدارة تشغيل الصالات الرياضية ومراكز العناية بالصحة',
+      'أدوات تقييم العملاء ومتابعة التقدم'
+    ],
+    personalSkills: [
+      'مهارات تواصل وتعامل ممتازة',
+      'قيادة قوية وإدارة فرق العمل',
+      'تحفيز العملاء وبناء العلاقات',
+      'تحليل وحل المشكلات مع الاهتمام بالتفاصيل',
+      'المبادرة والقدرة على تعدد المهام بفعالية',
+      'أخلاقيات مهنية ونزاهة عالية'
+    ],
+    personalData: [
+      'الجنسية: مصرية',
+      'الحالة الاجتماعية: آنسة'
+    ]
+  },
+  en: {
+    certSections: [
+      {key:'cv.certNutrition', items:[
+        'Total Nutrition Diploma (Clinical, Sports, Pediatric, Obesity Management) | EIF Training & Consulting',
+        'Professional Diploma in Therapeutic Nutrition Management | Sadat Academy for Management Sciences',
+        'Training Course in Obesity & Underweight Management | Training & Research Center, Council of Arab Economic Unity',
+        'Practical Therapeutic Nutrition Experience Certificate (72 training hours with physicians) | EIF Training & Consulting'
+      ]},
+      {key:'cv.certAesthetics', items:[
+        'Professional Diploma in Skin Care (Grade: Excellence) | Al-Fayhaa Institute, Dubai (2025)',
+        'Certificate of Attendance - Beauty Experts Assembly Conference | Cairo (2024)'
+      ]},
+      {key:'cv.certFitness', items:[
+        'Basic Course for Trainers (Physical Fitness Specialization) | General Syndicate for Sports Professions (2022)',
+        'Fitness Instructor License | Egyptian Sports Professions Syndicate'
+      ]},
+      {key:'cv.certManagement', items:[
+        'Certificate in Human Resource Management (HRM) | Training Center of Computer Sciences & IT'
+      ]}
+    ],
+    techSkills: [
+      'Clinical & Sports Nutrition Planning',
+      'Mesotherapy & Aesthetic Procedures',
+      'Fitness Program & Body Composition Design',
+      'Chronic Disease (Diabetes, Hypertension) Management',
+      'Gym & Wellness Center Operations Management',
+      'Client Assessment & Progress Monitoring Tools'
+    ],
+    personalSkills: [
+      'Excellent Communication & Interpersonal Abilities',
+      'Strong Leadership & Team Management',
+      'Client Motivation & Relationship Building',
+      'Analytical Problem-Solving & Detail-Oriented',
+      'Proactive & Able to Multitask Effectively',
+      'Professional Ethics & High Integrity'
+    ],
+    personalData: [
+      'Nationality: Egyptian',
+      'Marital Status: Single'
+    ]
+  }
+};
+
 let lang = 'ar';
 let supabase = null; // Supabase client, created only if CONFIG has credentials
 
 const state = {
+  categories: [],
   services: [],
   settings: null, // {address, mapsUrl, hours:[{day,open,close,closed}]}
   baResults: [],
@@ -222,10 +356,12 @@ const state = {
   editingServiceId: null,
   editingBaId: null,
   editingCertId: null,
+  editingCategoryId: null,
   uploadedImageDataUrl: null,
   uploadedBeforeUrl: null,
   uploadedAfterUrl: null,
   uploadedCertUrl: null,
+  categoriesLoaded: false,
   servicesLoaded: false, // guards against duplicate fetches
   settingsLoaded: false,
   baLoaded: false,
@@ -264,7 +400,7 @@ function applyLang(){
   renderInfoBox();
   renderBeforeAfter();
   renderTrustFront();
-  renderCertGrid();
+  renderCertMarquee();
   renderBaDashboard();
   renderCertDashboard();
 }
@@ -285,33 +421,63 @@ function showToast(msg){
 function scrollToBooking(){ document.getElementById('booking').scrollIntoView({behavior:'smooth'}); }
 function scrollToServices(){ document.getElementById('services').scrollIntoView({behavior:'smooth'}); }
 
-/* ===================== services render ===================== */
-function renderServices(){
-  const grid = document.getElementById('serviceGrid');
-  grid.innerHTML = '';
-  state.services.forEach(svc=>{
-    const name = lang==='ar' ? svc.name_ar : svc.name_en;
-    const desc = lang==='ar' ? svc.desc_ar : svc.desc_en;
-    const duration = lang==='ar' ? svc.duration_ar : svc.duration_en;
-    const final = discountedPrice(svc);
-    const hasDiscount = final < svc.price;
-    const card = document.createElement('div');
-    card.className = 'svc-card' + (state.selectedServiceId===svc.id ? ' selected':'');
-    card.addEventListener('click', ()=>selectService(svc.id));
-    const currency = lang==='ar' ? 'ج.م' : 'EGP';
-    card.innerHTML = `
-      <img class="svc-thumb" src="${escapeHtml(svc.imageUrl || PLACEHOLDER_IMG)}" alt="">
+/* ===================== services render (grouped by category) ===================== */
+function buildServiceCard(svc){
+  const name = lang==='ar' ? svc.name_ar : svc.name_en;
+  const desc = lang==='ar' ? svc.desc_ar : svc.desc_en;
+  const duration = lang==='ar' ? svc.duration_ar : svc.duration_en;
+  const final = discountedPrice(svc);
+  const hasDiscount = final < svc.price;
+  const card = document.createElement('div');
+  card.className = 'svc-card' + (state.selectedServiceId===svc.id ? ' selected':'');
+  card.addEventListener('click', ()=>selectService(svc.id));
+  const currency = lang==='ar' ? 'ج.م' : 'EGP';
+  card.innerHTML = `
+    <img class="svc-thumb" src="${escapeHtml(svc.imageUrl || PLACEHOLDER_IMG)}" alt="">
+    <div class="svc-body">
       <h3>${escapeHtml(name||'')}</h3>
       <p>${escapeHtml(desc||'')}</p>
-      <div class="svc-meta">
-        <div class="svc-price-wrap">
-          <span class="svc-price">${final} ${currency}</span>
-          ${hasDiscount ? `<span class="svc-price-original">${svc.price} ${currency}</span><span class="svc-discount-badge">-${svc.discount}%</span>` : ``}
-        </div>
-        <span class="svc-duration">${escapeHtml(duration||'')}</span>
-      </div>`;
-    grid.appendChild(card);
+    </div>
+    <div class="svc-meta">
+      <div class="svc-price-wrap">
+        <span class="svc-price">${final} ${currency}</span>
+        ${hasDiscount ? `<span class="svc-price-original">${svc.price} ${currency}</span><span class="svc-discount-badge">-${svc.discount}%</span>` : ``}
+      </div>
+      <span class="svc-duration">${escapeHtml(duration||'')}</span>
+    </div>`;
+  return card;
+}
+
+function renderServices(){
+  const container = document.getElementById('serviceCategories');
+  if(!container) return;
+  container.innerHTML = '';
+  const usedCategoryIds = new Set(state.categories.map(c=>c.id));
+  state.categories.forEach(cat=>{
+    const svcs = state.services.filter(s=>s.categoryId===cat.id);
+    if(!svcs.length) return;
+    const name = lang==='ar' ? cat.name_ar : cat.name_en;
+    const desc = lang==='ar' ? cat.desc_ar : cat.desc_en;
+    const block = document.createElement('div');
+    block.className = 'svc-category-block';
+    block.innerHTML = `<div class="svc-category-head"><h3>${escapeHtml(name||'')}</h3>${desc?`<p>${escapeHtml(desc)}</p>`:''}</div>`;
+    const grid = document.createElement('div');
+    grid.className = 'svc-grid';
+    svcs.forEach(svc=>grid.appendChild(buildServiceCard(svc)));
+    block.appendChild(grid);
+    container.appendChild(block);
   });
+  // services left over from a removed/unknown category still show, grouped together
+  const orphans = state.services.filter(s=>!usedCategoryIds.has(s.categoryId));
+  if(orphans.length){
+    const block = document.createElement('div');
+    block.className = 'svc-category-block';
+    const grid = document.createElement('div');
+    grid.className = 'svc-grid';
+    orphans.forEach(svc=>grid.appendChild(buildServiceCard(svc)));
+    block.appendChild(grid);
+    container.appendChild(block);
+  }
 }
 
 function selectService(id){
@@ -396,7 +562,7 @@ function sendWhatsApp(){
     : `${final} ${currency}`;
 
   const msg = lang==='ar'
-    ? `مرحبًا، أرغب في حجز موعد في مركز هيذي جلو\nالخدمة: ${name}\nالسعر: ${priceLine}\nالمدة: ${duration}\nالتاريخ: ${dateLabel}\nالوقت: ${timeVal}`
+    ? `مرحبًا، أرغب في حجز موعد في مركز هيلثي جلو\nالخدمة: ${name}\nالسعر: ${priceLine}\nالمدة: ${duration}\nالتاريخ: ${dateLabel}\nالوقت: ${timeVal}`
     : `Hello, I'd like to book an appointment at Heathy Glow Center\nService: ${name}\nPrice: ${priceLine}\nDuration: ${duration}\nDate: ${dateLabel}\nTime: ${timeVal}`;
 
   const url = `https://wa.me/${CONFIG.WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`;
@@ -440,7 +606,7 @@ function renderBeforeAfter(){
   });
 }
 
-/* ===================== trust stats + certificates (front) ===================== */
+/* ===================== trust stats + certificates marquee (front) ===================== */
 function renderTrustFront(){
   const trust = state.trust || CONFIG.DEFAULT_TRUST;
   const ratingStar = trust.rating + '★';
@@ -460,21 +626,29 @@ function renderTrustFront(){
   if(rEl && document.activeElement !== rEl) rEl.value = trust.rating;
 }
 
-function renderCertGrid(){
-  const grid = document.getElementById('certGrid');
-  if(!grid) return;
-  grid.innerHTML = '';
-  state.certificates.forEach(c=>{
+function renderCertMarquee(){
+  const track = document.getElementById('certTrack');
+  if(!track) return;
+  track.innerHTML = '';
+  if(!state.certificates.length) return;
+
+  const buildCard = (c)=>{
     const title = lang==='ar' ? c.title_ar : c.title_en;
     const issuer = lang==='ar' ? c.issuer_ar : c.issuer_en;
     const card = document.createElement('div');
-    card.className = 'cert-card';
+    card.className = 'cert-card-lg';
     const thumb = c.imageUrl
-      ? `<img src="${escapeHtml(c.imageUrl)}" style="width:38px;height:38px;border-radius:50%;object-fit:cover;flex-shrink:0">`
-      : `<div class="cert-icon">🎓</div>`;
-    card.innerHTML = `${thumb}<span>${escapeHtml(title||'')}${issuer?` — <small>${escapeHtml(issuer)}</small>`:''}</span>`;
-    grid.appendChild(card);
-  });
+      ? `<img src="${escapeHtml(c.imageUrl)}" alt="">`
+      : `<div class="cert-icon-lg">🎓</div>`;
+    card.innerHTML = `${thumb}<b>${escapeHtml(title||'')}</b>${issuer?`<small>${escapeHtml(issuer)}</small>`:''}`;
+    return card;
+  };
+
+  // duplicate the set enough times to both loop seamlessly and fill wide screens
+  const repeats = state.certificates.length < 4 ? 4 : 2;
+  for(let i=0;i<repeats;i++){
+    state.certificates.forEach(c=>track.appendChild(buildCard(c)));
+  }
 }
 
 /* ===================== dashboard ===================== */
@@ -482,6 +656,7 @@ function showDashboard(){
   document.getElementById('landing').classList.add('hide');
   document.getElementById('dashboard').classList.remove('hide');
   renderDashboard();
+  loadGithubTokenUI();
 }
 function showLanding(){
   document.getElementById('dashboard').classList.add('hide');
@@ -491,23 +666,56 @@ function showLanding(){
 function renderDashboard(){
   document.getElementById('statServices').textContent = state.services.length;
   document.getElementById('statMode').textContent = state.dataMode==='supabase' ? t('mode.supabase') : t('mode.local');
-  const list = document.getElementById('dashServiceList');
-  list.innerHTML = '';
-  state.services.forEach(svc=>{
-    const name = lang==='ar' ? svc.name_ar : svc.name_en;
-    const duration = lang==='ar' ? svc.duration_ar : svc.duration_en;
-    const final = discountedPrice(svc);
-    const currency = lang==='ar' ? 'ج.م' : 'EGP';
-    const row = document.createElement('div');
-    row.className = 'dash-row';
-    row.innerHTML = `
-      <img src="${escapeHtml(svc.imageUrl || PLACEHOLDER_IMG)}" alt="">
-      <span>${escapeHtml(name||'')}</span>
-      <span>${final} ${currency}${final<svc.price?` <small style="opacity:.6;text-decoration:line-through">${svc.price}</small>`:''}</span>
-      <span class="col-dur">${escapeHtml(duration||'')}</span>
-      <span class="col-edit"><button class="edit-btn">${t('edit')}</button></span>`;
-    row.querySelector('.edit-btn').addEventListener('click', ()=>openServiceModal(svc.id));
-    list.appendChild(row);
+  renderCategoryDashboard();
+}
+
+function renderCategoryDashboard(){
+  const container = document.getElementById('dashCategoryList');
+  if(!container) return;
+  container.innerHTML = '';
+  state.categories.forEach(cat=>{
+    const name = lang==='ar' ? cat.name_ar : cat.name_en;
+    const desc = lang==='ar' ? cat.desc_ar : cat.desc_en;
+    const svcs = state.services.filter(s=>s.categoryId===cat.id);
+    const block = document.createElement('div');
+    block.className = 'cat-block';
+    block.innerHTML = `
+      <div class="cat-block-head">
+        <div><h4>${escapeHtml(name||'')}</h4>${desc?`<p>${escapeHtml(desc)}</p>`:''}</div>
+        <div class="cat-block-actions">
+          <button class="edit-btn" data-act="editCat">${t('edit')}</button>
+          <button class="btn-primary small" data-act="addSvc">${t('dash.addServiceToCat')}</button>
+        </div>
+      </div>
+      <div class="dash-row head">
+        <span></span><span>${t('dash.colName')}</span><span>${t('dash.colPrice')}</span><span class="col-dur">${t('dash.colDuration')}</span><span class="col-edit"></span>
+      </div>
+      <div class="cat-svc-list"></div>`;
+    block.querySelector('[data-act="editCat"]').addEventListener('click', ()=>openCategoryModal(cat.id));
+    block.querySelector('[data-act="addSvc"]').addEventListener('click', ()=>openServiceModal(null, cat.id));
+
+    const list = block.querySelector('.cat-svc-list');
+    if(!svcs.length){
+      list.innerHTML = `<div class="cat-empty">${t('dash.catEmpty')}</div>`;
+    } else {
+      svcs.forEach(svc=>{
+        const name2 = lang==='ar' ? svc.name_ar : svc.name_en;
+        const duration = lang==='ar' ? svc.duration_ar : svc.duration_en;
+        const final = discountedPrice(svc);
+        const currency = lang==='ar' ? 'ج.م' : 'EGP';
+        const row = document.createElement('div');
+        row.className = 'dash-row';
+        row.innerHTML = `
+          <img src="${escapeHtml(svc.imageUrl || PLACEHOLDER_IMG)}" alt="">
+          <span>${escapeHtml(name2||'')}</span>
+          <span>${final} ${currency}${final<svc.price?` <small style="opacity:.6;text-decoration:line-through">${svc.price}</small>`:''}</span>
+          <span class="col-dur">${escapeHtml(duration||'')}</span>
+          <span class="col-edit"><button class="edit-btn">${t('edit')}</button></span>`;
+        row.querySelector('.edit-btn').addEventListener('click', ()=>openServiceModal(svc.id));
+        list.appendChild(row);
+      });
+    }
+    container.appendChild(block);
   });
 }
 
@@ -547,10 +755,11 @@ function renderCertDashboard(){
 }
 
 /* ---- service add/edit modal ---- */
-function openServiceModal(serviceId){
+function openServiceModal(serviceId, presetCategoryId){
   state.editingServiceId = serviceId;
   state.uploadedImageDataUrl = null;
   const svc = serviceId ? state.services.find(s=>s.id===serviceId) : null;
+  const activeCategoryId = svc ? svc.categoryId : (presetCategoryId || (state.categories[0] && state.categories[0].id));
 
   const overlay = document.createElement('div');
   overlay.className = 'modal-overlay';
@@ -562,6 +771,11 @@ function openServiceModal(serviceId){
         <img src="${escapeHtml((svc && svc.imageUrl) || PLACEHOLDER_IMG)}" id="uploadPreview"><br>
         <span id="uploadLabel">${t('modal.upload')}</span>
         <input type="file" accept="image/*" id="fileInput" style="display:none">
+      </div>
+      <div class="field"><label>${t('modal.category')}</label>
+        <select id="f_category">
+          ${state.categories.map(c=>`<option value="${c.id}" ${activeCategoryId===c.id?'selected':''}>${escapeHtml(lang==='ar'?c.name_ar:c.name_en)}</option>`).join('')}
+        </select>
       </div>
       <div class="field"><label>${t('modal.nameAr')}</label><input id="f_name_ar" value="${svc?escapeHtml(svc.name_ar||''):''}"></div>
       <div class="field"><label>${t('modal.nameEn')}</label><input id="f_name_en" value="${svc?escapeHtml(svc.name_en||''):''}"></div>
@@ -623,6 +837,51 @@ function blobToDataUrl(blob){
   });
 }
 
+/* ---- optional GitHub Contents API upload (Before/After, services, certs) ----
+   Used when a Personal Access Token has been saved from the Dashboard.
+   Falls back to a local data-URL preview (existing behavior) otherwise,
+   or if the request itself fails for any reason. */
+async function uploadToGithub(blob, folder, filenameHint){
+  const token = localStorage.getItem('hgc_github_token');
+  if(!token) return null;
+  const dataUrl = await blobToDataUrl(blob);
+  const base64 = dataUrl.split(',')[1];
+  const path = `assets/${folder}/${Date.now()}-${filenameHint||'img'}.webp`;
+  const resp = await fetch(`https://api.github.com/repos/${CONFIG.GITHUB_REPO}/contents/${path}`, {
+    method:'PUT',
+    headers:{
+      'Authorization':`token ${token}`,
+      'Content-Type':'application/json',
+      'Accept':'application/vnd.github+json'
+    },
+    body: JSON.stringify({
+      message:`Upload ${path} via Heathy Glow dashboard`,
+      content: base64,
+      branch: CONFIG.GITHUB_BRANCH
+    })
+  });
+  if(!resp.ok) throw new Error('GitHub upload failed: ' + resp.status);
+  return `https://raw.githubusercontent.com/${CONFIG.GITHUB_REPO}/${CONFIG.GITHUB_BRANCH}/${path}`;
+}
+
+/* Resolves a compressed image blob to a usable URL: Supabase storage if
+   configured, else GitHub (if a token is saved), else a local data-URL
+   preview as a last-resort fallback. */
+async function resolveUploadedUrl(compressed, folder, filenameHint){
+  if(state.dataMode === 'supabase' && supabase){
+    const path = `${folder}/${Date.now()}-${filenameHint||'img'}.webp`;
+    const { error } = await supabase.storage.from('clinic-media').upload(path, compressed, {contentType:'image/webp', upsert:true});
+    if(error) throw error;
+    const { data: pub } = supabase.storage.from('clinic-media').getPublicUrl(path);
+    return pub.publicUrl;
+  }
+  try{
+    const githubUrl = await uploadToGithub(compressed, folder, filenameHint);
+    if(githubUrl) return githubUrl;
+  }catch(err){ /* fall through to local preview */ }
+  return await blobToDataUrl(compressed);
+}
+
 async function handleImageUpload(e){
   const file = e.target.files[0];
   if(!file) return;
@@ -630,15 +889,7 @@ async function handleImageUpload(e){
   label.textContent = lang==='ar' ? 'جارِ المعالجة...' : 'Processing...';
   try{
     const compressed = await compressToWebp(file, 640, 0.8);
-    if(state.dataMode === 'supabase' && supabase){
-      const path = `services/${Date.now()}.webp`;
-      const { error } = await supabase.storage.from('clinic-media').upload(path, compressed, {contentType:'image/webp', upsert:true});
-      if(error) throw error;
-      const { data: pub } = supabase.storage.from('clinic-media').getPublicUrl(path);
-      state.uploadedImageDataUrl = pub.publicUrl;
-    } else {
-      state.uploadedImageDataUrl = await blobToDataUrl(compressed);
-    }
+    state.uploadedImageDataUrl = await resolveUploadedUrl(compressed, 'services', 'svc');
     document.getElementById('uploadPreview').src = state.uploadedImageDataUrl;
     label.textContent = lang==='ar' ? 'جاهز للحفظ ✓' : 'Ready ✓';
   }catch(err){
@@ -656,6 +907,25 @@ function initSupabase(){
   }
 }
 
+async function loadCategories(){
+  if(state.categoriesLoaded) return;
+  state.categoriesLoaded = true;
+
+  if(state.dataMode === 'supabase' && supabase){
+    const { data, error } = await supabase.from('clinic_categories').select('*').order('created_at', {ascending:true});
+    if(!error && data && data.length){
+      state.categories = data.map(row=>({id:row.id, name_ar:row.name_ar, name_en:row.name_en, desc_ar:row.desc_ar, desc_en:row.desc_en}));
+    } else {
+      state.categories = DEFAULT_CATEGORIES.slice();
+    }
+  } else {
+    const cached = localStorage.getItem('hgc_categories');
+    state.categories = cached ? JSON.parse(cached) : DEFAULT_CATEGORIES.slice();
+  }
+  if(!state.categories.length) state.categories = DEFAULT_CATEGORIES.slice();
+  applyLang();
+}
+
 async function loadServices(){
   if(state.servicesLoaded) return; // guard against duplicate fetches on load
   state.servicesLoaded = true;
@@ -664,7 +934,7 @@ async function loadServices(){
     const { data, error } = await supabase.from('clinic_services').select('*').order('created_at', {ascending:true});
     if(!error && data && data.length){
       state.services = data.map(row=>({
-        id: row.id, name_ar: row.name_ar, name_en: row.name_en,
+        id: row.id, categoryId: row.category_id || 'cat_default', name_ar: row.name_ar, name_en: row.name_en,
         desc_ar: row.desc_ar, desc_en: row.desc_en, price: row.price, discount: row.discount || 0,
         duration_ar: row.duration_ar, duration_en: row.duration_en,
         imageUrl: row.image_url
@@ -734,7 +1004,7 @@ async function loadCertificates(){
     const cached = localStorage.getItem('hgc_certificates');
     state.certificates = cached ? JSON.parse(cached) : DEFAULT_CERTIFICATES.slice();
   }
-  renderCertGrid();
+  renderCertMarquee();
   renderCertDashboard();
 }
 
@@ -752,6 +1022,11 @@ async function loadTrust(){
   renderTrustFront();
 }
 
+function persistCategoriesLocal(){
+  if(state.dataMode === 'local'){
+    try{ localStorage.setItem('hgc_categories', JSON.stringify(state.categories)); }catch(e){}
+  }
+}
 function persistLocal(){
   if(state.dataMode === 'local'){
     try{ localStorage.setItem('hgc_services', JSON.stringify(state.services)); }catch(e){}
@@ -776,6 +1051,7 @@ function persistCertLocal(){
 async function saveService(){
   const discountVal = Number(document.getElementById('f_discount').value) || 0;
   const data = {
+    categoryId: document.getElementById('f_category').value,
     name_ar: document.getElementById('f_name_ar').value.trim(),
     name_en: document.getElementById('f_name_en').value.trim(),
     desc_ar: document.getElementById('f_desc_ar').value.trim(),
@@ -792,7 +1068,7 @@ async function saveService(){
     if(idx>-1) state.services[idx] = {...state.services[idx], ...data};
     if(state.dataMode === 'supabase' && supabase){
       await supabase.from('clinic_services').update({
-        name_ar:data.name_ar, name_en:data.name_en, desc_ar:data.desc_ar, desc_en:data.desc_en,
+        category_id:data.categoryId, name_ar:data.name_ar, name_en:data.name_en, desc_ar:data.desc_ar, desc_en:data.desc_en,
         price:data.price, discount:data.discount, duration_ar:data.duration_ar, duration_en:data.duration_en,
         image_url:data.imageUrl || state.services[idx].imageUrl || null
       }).eq('id', state.editingServiceId);
@@ -802,7 +1078,7 @@ async function saveService(){
     const newSvc = {id, ...data};
     if(state.dataMode === 'supabase' && supabase){
       const { data: inserted, error } = await supabase.from('clinic_services').insert({
-        name_ar:data.name_ar, name_en:data.name_en, desc_ar:data.desc_ar, desc_en:data.desc_en,
+        category_id:data.categoryId, name_ar:data.name_ar, name_en:data.name_en, desc_ar:data.desc_ar, desc_en:data.desc_en,
         price:data.price, discount:data.discount, duration_ar:data.duration_ar, duration_en:data.duration_en,
         image_url:data.imageUrl || null
       }).select().single();
@@ -825,6 +1101,84 @@ async function deleteService(id){
   closeServiceModal();
   applyLang();
   showToast(t('toast.deleted'));
+}
+
+/* ---- category add/edit modal ---- */
+function openCategoryModal(categoryId){
+  state.editingCategoryId = categoryId;
+  const cat = categoryId ? state.categories.find(c=>c.id===categoryId) : null;
+
+  const overlay = document.createElement('div');
+  overlay.className = 'modal-overlay';
+  overlay.id = 'catModalOverlay';
+  overlay.innerHTML = `
+    <div class="modal">
+      <h3>${cat ? t('cat.modalEditTitle') : t('cat.modalAddTitle')}</h3>
+      <div class="field"><label>${t('cat.nameAr')}</label><input id="cat_name_ar" value="${cat?escapeHtml(cat.name_ar||''):''}"></div>
+      <div class="field"><label>${t('cat.nameEn')}</label><input id="cat_name_en" value="${cat?escapeHtml(cat.name_en||''):''}"></div>
+      <div class="field"><label>${t('cat.descAr')}</label><input id="cat_desc_ar" value="${cat?escapeHtml(cat.desc_ar||''):''}"></div>
+      <div class="field"><label>${t('cat.descEn')}</label><input id="cat_desc_en" value="${cat?escapeHtml(cat.desc_en||''):''}"></div>
+      <div class="modal-actions">
+        <button class="btn-cancel" id="catBtnCancel">${t('modal.cancel')}</button>
+        <button class="btn-save" id="catBtnSave">${t('modal.save')}</button>
+      </div>
+      ${cat ? `<div class="modal-actions"><button class="del-btn" id="catBtnDelete" style="flex:1">${t('modal.delete')}</button></div>` : ''}
+    </div>`;
+  document.body.appendChild(overlay);
+
+  document.getElementById('catBtnCancel').addEventListener('click', closeCategoryModal);
+  document.getElementById('catBtnSave').addEventListener('click', saveCategory);
+  const delBtn = document.getElementById('catBtnDelete');
+  if(delBtn) delBtn.addEventListener('click', ()=>deleteCategory(categoryId));
+  overlay.addEventListener('click', (e)=>{ if(e.target===overlay) closeCategoryModal(); });
+}
+
+function closeCategoryModal(){
+  const overlay = document.getElementById('catModalOverlay');
+  if(overlay) overlay.remove();
+}
+
+async function saveCategory(){
+  const data = {
+    name_ar: document.getElementById('cat_name_ar').value.trim(),
+    name_en: document.getElementById('cat_name_en').value.trim(),
+    desc_ar: document.getElementById('cat_desc_ar').value.trim(),
+    desc_en: document.getElementById('cat_desc_en').value.trim()
+  };
+
+  if(state.editingCategoryId){
+    const idx = state.categories.findIndex(c=>c.id===state.editingCategoryId);
+    if(idx>-1) state.categories[idx] = {...state.categories[idx], ...data};
+    if(state.dataMode === 'supabase' && supabase){
+      await supabase.from('clinic_categories').update(data).eq('id', state.editingCategoryId);
+    }
+  } else {
+    const id = 'cat_' + Date.now();
+    const newCat = {id, ...data};
+    if(state.dataMode === 'supabase' && supabase){
+      const { data: inserted, error } = await supabase.from('clinic_categories').insert(data).select().single();
+      if(!error && inserted) newCat.id = inserted.id;
+    }
+    state.categories.push(newCat);
+  }
+  persistCategoriesLocal();
+  closeCategoryModal();
+  applyLang();
+  showToast(t('toast.categorySaved'));
+}
+
+async function deleteCategory(id){
+  if(state.categories.length <= 1){ showToast(t('toast.categoryLastOne')); return; }
+  const hasServices = state.services.some(s=>s.categoryId===id);
+  if(hasServices){ showToast(t('toast.categoryHasServices')); return; }
+  state.categories = state.categories.filter(c=>c.id!==id);
+  if(state.dataMode === 'supabase' && supabase){
+    await supabase.from('clinic_categories').delete().eq('id', id);
+  }
+  persistCategoriesLocal();
+  closeCategoryModal();
+  applyLang();
+  showToast(t('toast.categoryDeleted'));
 }
 
 /* ---- before/after result add/edit modal ---- */
@@ -888,16 +1242,7 @@ async function handleBaImageUpload(e, which){
   label.textContent = lang==='ar' ? 'جارِ المعالجة...' : 'Processing...';
   try{
     const compressed = await compressToWebp(file, 640, 0.8);
-    let url;
-    if(state.dataMode === 'supabase' && supabase){
-      const path = `ba-results/${Date.now()}-${which}.webp`;
-      const { error } = await supabase.storage.from('clinic-media').upload(path, compressed, {contentType:'image/webp', upsert:true});
-      if(error) throw error;
-      const { data: pub } = supabase.storage.from('clinic-media').getPublicUrl(path);
-      url = pub.publicUrl;
-    } else {
-      url = await blobToDataUrl(compressed);
-    }
+    const url = await resolveUploadedUrl(compressed, 'ba-results', which);
     if(which==='before') state.uploadedBeforeUrl = url; else state.uploadedAfterUrl = url;
     preview.src = url;
     label.textContent = lang==='ar' ? 'جاهز للحفظ ✓' : 'Ready ✓';
@@ -1003,16 +1348,7 @@ async function handleCertImageUpload(e){
   label.textContent = lang==='ar' ? 'جارِ المعالجة...' : 'Processing...';
   try{
     const compressed = await compressToWebp(file, 640, 0.8);
-    let url;
-    if(state.dataMode === 'supabase' && supabase){
-      const path = `certificates/${Date.now()}.webp`;
-      const { error } = await supabase.storage.from('clinic-media').upload(path, compressed, {contentType:'image/webp', upsert:true});
-      if(error) throw error;
-      const { data: pub } = supabase.storage.from('clinic-media').getPublicUrl(path);
-      url = pub.publicUrl;
-    } else {
-      url = await blobToDataUrl(compressed);
-    }
+    const url = await resolveUploadedUrl(compressed, 'certificates', 'cert');
     state.uploadedCertUrl = url;
     document.getElementById('certPreview').src = url;
     label.textContent = lang==='ar' ? 'جاهز للحفظ ✓' : 'Ready ✓';
@@ -1084,6 +1420,24 @@ async function saveTrust(){
   showToast(t('toast.trustSaved'));
 }
 
+/* ---- GitHub token (Dashboard) ---- */
+function loadGithubTokenUI(){
+  const input = document.getElementById('githubTokenInput');
+  const status = document.getElementById('githubStatus');
+  if(!input) return;
+  const token = localStorage.getItem('hgc_github_token') || '';
+  input.value = token;
+  if(status) status.textContent = token ? t('dash.githubConnected') : t('dash.githubNotConnected');
+}
+
+function saveGithubToken(){
+  const val = document.getElementById('githubTokenInput').value.trim();
+  if(val) localStorage.setItem('hgc_github_token', val);
+  else localStorage.removeItem('hgc_github_token');
+  loadGithubTokenUI();
+  showToast(t('toast.githubSaved'));
+}
+
 /* ---- clinic settings modal (address, maps url, weekly hours) ---- */
 function openSettingsModal(){
   const s = state.settings || {address: CONFIG.CLINIC_ADDRESS, mapsUrl: CONFIG.CLINIC_MAPS_URL, hours: CONFIG.WORKING_HOURS};
@@ -1146,6 +1500,51 @@ async function saveSettings(){
   showToast(t('toast.settingsSaved'));
 }
 
+/* ===================== footer CV modal ===================== */
+function openCvModal(){
+  const data = CV_CONTENT[lang];
+  const certHtml = data.certSections.map(sec=>{
+    const items = sec.items.length
+      ? `<ul>${sec.items.map(i=>`<li>${escapeHtml(i)}</li>`).join('')}</ul>`
+      : `<p style="margin:0;color:var(--text-soft);font-size:.82rem">${t('cv.placeholder')}</p>`;
+    return `<div class="cv-subgroup"><b>${escapeHtml(t(sec.key))}</b>${items}</div>`;
+  }).join('');
+
+  const listOrPlaceholder = (items)=> items.length
+    ? `<ul>${items.map(i=>`<li>${escapeHtml(i)}</li>`).join('')}</ul>`
+    : `<p style="margin:0;color:var(--text-soft);font-size:.82rem">${t('cv.placeholder')}</p>`;
+
+  const overlay = document.createElement('div');
+  overlay.className = 'modal-overlay';
+  overlay.id = 'cvModalOverlay';
+  overlay.innerHTML = `
+    <div class="modal modal-wide">
+      <h3>${escapeHtml(t('doctor.name'))}</h3>
+      <div class="cv-section">
+        <h4>${t('cv.certifications')}</h4>
+        ${certHtml}
+      </div>
+      <div class="cv-section">
+        <h4>${t('cv.techSkills')}</h4>
+        ${listOrPlaceholder(data.techSkills)}
+      </div>
+      <div class="cv-section">
+        <h4>${t('cv.personalSkills')}</h4>
+        ${listOrPlaceholder(data.personalSkills)}
+      </div>
+      <div class="cv-section">
+        <h4>${t('cv.personalData')}</h4>
+        ${listOrPlaceholder(data.personalData)}
+      </div>
+      <div class="modal-actions">
+        <button class="btn-save" id="cvBtnClose" style="flex:1">${t('modal.close')}</button>
+      </div>
+    </div>`;
+  document.body.appendChild(overlay);
+  document.getElementById('cvBtnClose').addEventListener('click', ()=>overlay.remove());
+  overlay.addEventListener('click', (e)=>{ if(e.target===overlay) overlay.remove(); });
+}
+
 /* ===================== admin passcode gate ===================== */
 function openAdminModal(){
   const overlay = document.createElement('div');
@@ -1195,19 +1594,23 @@ function bindEvents(){
   document.getElementById('dashBackBtn').addEventListener('click', showLanding);
   document.getElementById('dashAddBtn').addEventListener('click', ()=>openServiceModal(null));
   document.getElementById('dashSettingsBtn').addEventListener('click', openSettingsModal);
+  document.getElementById('dashAddCatBtn').addEventListener('click', ()=>openCategoryModal(null));
   document.getElementById('dashAddBaBtn').addEventListener('click', ()=>openBaModal(null));
   document.getElementById('dashAddCertBtn').addEventListener('click', ()=>openCertModal(null));
   document.getElementById('dashSaveTrustBtn').addEventListener('click', saveTrust);
+  document.getElementById('dashSaveGithubBtn').addEventListener('click', saveGithubToken);
   document.getElementById('bookNavBtn').addEventListener('click', scrollToBooking);
   document.getElementById('heroBookBtn').addEventListener('click', scrollToBooking);
   document.getElementById('heroServicesBtn').addEventListener('click', scrollToServices);
   document.getElementById('waSubmitBtn').addEventListener('click', sendWhatsApp);
   document.getElementById('bookDate').addEventListener('change', renderPriceSummary);
+  document.getElementById('cvBtn').addEventListener('click', openCvModal);
 }
 
 function init(){
   bindEvents();
   initSupabase();
+  loadCategories();   // single call, guarded against re-entry
   loadServices();     // single call, guarded against re-entry
   loadSettings();     // single call, guarded against re-entry
   loadBaResults();    // single call, guarded against re-entry
