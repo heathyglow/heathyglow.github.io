@@ -532,46 +532,50 @@ function openServiceDetailModal(id){
       <div class="svc-detail-article">${paragraphs}</div>
       <div class="modal-actions svc-detail-actions">
         <button class="btn-cancel" id="svcDetailCloseBtn">${t('modal.close')}</button>
-        <button class="btn-share" id="svcDetailShareBtn" type="button" aria-haspopup="true" aria-expanded="false">
+        <button class="btn-share" id="svcDetailShareBtn" type="button" aria-haspopup="true" aria-expanded="false"
+          data-share-name="${escapeHtml(name||'')}" data-share-price="${final}" data-share-currency="${escapeHtml(currency)}">
           <svg viewBox="0 0 24 24" fill="none" width="17" height="17"><circle cx="18" cy="5" r="2.6" stroke="currentColor" stroke-width="1.8"/><circle cx="6" cy="12" r="2.6" stroke="currentColor" stroke-width="1.8"/><circle cx="18" cy="19" r="2.6" stroke="currentColor" stroke-width="1.8"/><path d="M8.3 10.7l7.4-4.2M8.3 13.3l7.4 4.2" stroke="currentColor" stroke-width="1.8"/></svg>
           <span>${t('modal.share')}</span>
         </button>
         <button class="btn-save" id="svcDetailBookBtn">${t('book.title')}</button>
       </div>
-      <div class="share-menu hide" id="svcShareMenu"></div>
     </div>`;
   document.body.appendChild(overlay);
-  document.getElementById('svcDetailCloseBtn').addEventListener('click', ()=>overlay.remove());
+  document.getElementById('svcDetailCloseBtn').addEventListener('click', ()=>{ closeShareMenu(); overlay.remove(); });
   document.getElementById('svcDetailBookBtn').addEventListener('click', ()=>{
+    closeShareMenu();
     overlay.remove();
     chooseServiceForBooking(svc.id);
   });
-  document.getElementById('svcDetailShareBtn').addEventListener('click', (e)=>{
-    e.stopPropagation();
-    toggleShareMenu(svc, name, final, currency);
-  });
-  overlay.addEventListener('click', (e)=>{ if(e.target===overlay) overlay.remove(); });
+  overlay.querySelector('.modal').addEventListener('scroll', closeShareMenu);
+  overlay.addEventListener('click', (e)=>{ if(e.target===overlay){ closeShareMenu(); overlay.remove(); } });
 }
 
-/* ---- share menu for service detail modal ---- */
+/* ---- share menu: a single popover appended to <body>, positioned with
+   getBoundingClientRect so it is never clipped by the modal's own
+   overflow:auto scroll box, and bound once via document-level event
+   delegation so it keeps working no matter how many times the Service
+   Detail modal (and its Share button) gets re-rendered. ---- */
+let activeShareMenu = null;
+
+function closeShareMenu(){
+  if(activeShareMenu){
+    if(activeShareMenu.btn) activeShareMenu.btn.setAttribute('aria-expanded','false');
+    activeShareMenu.menu.remove();
+    activeShareMenu = null;
+  }
+}
+
 function buildShareText(name, final, currency){
   const link = location.href.split('#')[0];
   return `${name} — ${final} ${currency}\n${link}`;
 }
 
-function toggleShareMenu(svc, name, final, currency){
-  const menu = document.getElementById('svcShareMenu');
-  const shareBtn = document.getElementById('svcDetailShareBtn');
-  if(!menu.classList.contains('hide')){
-    menu.classList.add('hide');
-    shareBtn.setAttribute('aria-expanded','false');
-    return;
-  }
+function getShareItems(name, final, currency){
   const text = buildShareText(name, final, currency);
   const link = location.href.split('#')[0];
   const encodedText = encodeURIComponent(text);
   const encodedLink = encodeURIComponent(link);
-
   const items = [];
   if(navigator.share){
     items.push({key:'native', label:t('share.native'), icon:'📱', action:()=>{
@@ -603,26 +607,40 @@ function toggleShareMenu(svc, name, final, currency){
       showToast(t('toast.linkCopied'));
     }}
   );
+  return items;
+}
 
-  menu.innerHTML = items.map(i=>`<button type="button" class="share-menu-item" data-share="${i.key}"><span class="share-menu-icon">${i.icon}</span><span>${escapeHtml(i.label)}</span></button>`).join('');
-  menu.querySelectorAll('.share-menu-item').forEach((btn,idx)=>{
-    btn.addEventListener('click', (e)=>{
+function openShareMenuFor(btn){
+  closeShareMenu();
+  const name = btn.dataset.shareName || '';
+  const final = btn.dataset.sharePrice || '';
+  const currency = btn.dataset.shareCurrency || '';
+  const items = getShareItems(name, final, currency);
+
+  const menu = document.createElement('div');
+  menu.className = 'share-menu';
+  menu.innerHTML = items.map((i,idx)=>`<button type="button" class="share-menu-item" data-idx="${idx}"><span class="share-menu-icon">${i.icon}</span><span>${escapeHtml(i.label)}</span></button>`).join('');
+  document.body.appendChild(menu);
+
+  const rect = btn.getBoundingClientRect();
+  const menuRect = menu.getBoundingClientRect();
+  let top = rect.top - menuRect.height - 10;
+  if(top < 8) top = Math.min(rect.bottom + 10, window.innerHeight - menuRect.height - 8);
+  let left = rect.left + rect.width/2 - menuRect.width/2;
+  left = Math.max(8, Math.min(left, window.innerWidth - menuRect.width - 8));
+  menu.style.top = `${Math.max(8, top)}px`;
+  menu.style.left = `${left}px`;
+
+  menu.querySelectorAll('.share-menu-item').forEach(itemBtn=>{
+    itemBtn.addEventListener('click', (e)=>{
       e.stopPropagation();
-      items[idx].action();
-      menu.classList.add('hide');
-      shareBtn.setAttribute('aria-expanded','false');
+      items[Number(itemBtn.dataset.idx)].action();
+      closeShareMenu();
     });
   });
-  menu.classList.remove('hide');
-  shareBtn.setAttribute('aria-expanded','true');
-  const closeOnOutsideClick = (e)=>{
-    if(!menu.contains(e.target) && e.target!==shareBtn){
-      menu.classList.add('hide');
-      shareBtn.setAttribute('aria-expanded','false');
-      document.removeEventListener('click', closeOnOutsideClick);
-    }
-  };
-  setTimeout(()=>document.addEventListener('click', closeOnOutsideClick), 0);
+
+  btn.setAttribute('aria-expanded','true');
+  activeShareMenu = {menu, btn};
 }
 
 function copyTextToClipboard(text){
@@ -2017,6 +2035,28 @@ function bindEvents(){
   document.getElementById('waSubmitBtn').addEventListener('click', sendWhatsApp);
   document.getElementById('bookDate').addEventListener('change', renderPriceSummary);
   document.getElementById('cvBtn').addEventListener('click', openCvModal);
+
+  /* Delegated on document (bound once): the Share button and its popover
+     are re-created every time openServiceDetailModal() runs, so a direct
+     listener attached inside that function would need re-binding on every
+     open. Delegation guarantees it always fires, regardless of how the
+     modal content was rendered. */
+  document.addEventListener('click', (e)=>{
+    const shareBtn = e.target.closest('#svcDetailShareBtn');
+    if(shareBtn){
+      e.stopPropagation();
+      if(activeShareMenu && activeShareMenu.btn === shareBtn){
+        closeShareMenu();
+      } else {
+        openShareMenuFor(shareBtn);
+      }
+      return;
+    }
+    if(activeShareMenu && !activeShareMenu.menu.contains(e.target)){
+      closeShareMenu();
+    }
+  });
+  window.addEventListener('resize', closeShareMenu);
 }
 
 async function init(){

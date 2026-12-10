@@ -394,28 +394,33 @@ footer .f-brand{font-family:var(--font-display);font-weight:800;color:#fff;margi
 .svc-detail-article p:last-child{margin-bottom:0;}
 
 /* share button + menu inside service detail modal */
-.svc-detail-actions{position:relative;flex-wrap:wrap;}
+.svc-detail-actions{flex-wrap:wrap;}
 .svc-detail-actions button{min-width:110px;}
 .btn-share{
   flex:1;display:flex;align-items:center;justify-content:center;gap:7px;
   background:var(--rose-soft);color:var(--rose-dark);min-height:44px;
 }
 .btn-share:hover{background:var(--border);}
+.btn-share[aria-expanded="true"]{background:var(--border);}
+/* Rendered as a direct child of <body> with inline top/left (JS-computed),
+   so it is never clipped by the modal's own overflow:auto scroll box and
+   works the same on desktop and mobile regardless of scroll position. */
 .share-menu{
-  position:absolute;bottom:calc(100% + 10px);left:0;right:0;z-index:20;
+  position:fixed;top:0;left:0;z-index:500;
+  width:250px;max-width:calc(100vw - 16px);
   background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-md);
   box-shadow:var(--shadow-md);padding:8px;display:grid;grid-template-columns:repeat(2,1fr);gap:6px;
+  opacity:1;visibility:visible;
 }
-.share-menu.hide{display:none;}
 .share-menu-item{
   display:flex;align-items:center;gap:8px;padding:11px 12px;border-radius:var(--radius-sm);border:none;
   background:var(--bg-alt);color:var(--text);font-size:.85rem;font-weight:600;min-height:44px;text-align:start;
-  width:100%;
+  width:100%;cursor:pointer;
 }
 .share-menu-item:hover{background:var(--rose-soft);color:var(--rose-dark);}
 .share-menu-icon{font-size:1rem;line-height:1;}
 @media (max-width:480px){
-  .share-menu{grid-template-columns:1fr;}
+  .share-menu{grid-template-columns:1fr;width:220px;}
 }
 
 /* CV modal */
