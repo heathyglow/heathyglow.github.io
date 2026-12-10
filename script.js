@@ -67,7 +67,9 @@ const STRINGS = {
     "modal.price":"السعر الأساسي (جنيه)","modal.duration":"المدة (مثال: 45 دقيقة)","modal.discount":"نسبة الخصم % (1-100، اتركي فارغًا لعدم وجود خصم)",
     "modal.upload":"رفع صورة الخدمة — سيتم ضغطها تلقائيًا (WebP)",
     "modal.category":"التصنيف",
-    "modal.cancel":"إلغاء","modal.save":"حفظ","modal.delete":"حذف","modal.close":"إغلاق",
+    "modal.cancel":"إلغاء","modal.save":"حفظ","modal.delete":"حذف","modal.close":"إغلاق","modal.share":"مشاركة",
+    "share.native":"مشاركة عبر الجهاز","share.whatsapp":"واتساب","share.telegram":"تيليجرام","share.facebook":"فيسبوك","share.instagram":"إنستجرام","share.youtube":"يوتيوب","share.copyLink":"نسخ الرابط",
+    "toast.linkCopied":"تم نسخ الرابط","toast.copiedForInstagram":"تم نسخ تفاصيل الخدمة — افتحي إنستجرام وألصقيها في منشور أو ستوري","toast.copiedForYoutube":"تم نسخ تفاصيل الخدمة — افتحي يوتيوب وألصقيها في الوصف أو التعليق",
     "edit":"تعديل",
     "toast.saved":"تم الحفظ بنجاح","toast.deleted":"تم حذف الخدمة","toast.selectService":"يرجى اختيار الخدمة أولاً",
     "toast.selectDate":"يرجى اختيار التاريخ","toast.selectTime":"يرجى اختيار الوقت أو كتابته",
@@ -140,7 +142,9 @@ const STRINGS = {
     "modal.price":"Base price (EGP)","modal.duration":"Duration (e.g. 45 min)","modal.discount":"Discount % (1-100, leave blank for none)",
     "modal.upload":"Upload service image — auto-compressed (WebP)",
     "modal.category":"Category",
-    "modal.cancel":"Cancel","modal.save":"Save","modal.delete":"Delete","modal.close":"Close",
+    "modal.cancel":"Cancel","modal.save":"Save","modal.delete":"Delete","modal.close":"Close","modal.share":"Share",
+    "share.native":"Share via device","share.whatsapp":"WhatsApp","share.telegram":"Telegram","share.facebook":"Facebook","share.instagram":"Instagram","share.youtube":"YouTube","share.copyLink":"Copy Link",
+    "toast.linkCopied":"Link copied","toast.copiedForInstagram":"Service details copied — open Instagram and paste into a post or story","toast.copiedForYoutube":"Service details copied — open YouTube and paste into a description or comment",
     "edit":"Edit",
     "toast.saved":"Saved successfully","toast.deleted":"Service deleted","toast.selectService":"Please select a service first",
     "toast.selectDate":"Please choose a date","toast.selectTime":"Please choose or enter a time",
@@ -526,10 +530,15 @@ function openServiceDetailModal(id){
         <span class="svc-duration">${escapeHtml(duration||'')}</span>
       </div>
       <div class="svc-detail-article">${paragraphs}</div>
-      <div class="modal-actions">
+      <div class="modal-actions svc-detail-actions">
         <button class="btn-cancel" id="svcDetailCloseBtn">${t('modal.close')}</button>
+        <button class="btn-share" id="svcDetailShareBtn" type="button" aria-haspopup="true" aria-expanded="false">
+          <svg viewBox="0 0 24 24" fill="none" width="17" height="17"><circle cx="18" cy="5" r="2.6" stroke="currentColor" stroke-width="1.8"/><circle cx="6" cy="12" r="2.6" stroke="currentColor" stroke-width="1.8"/><circle cx="18" cy="19" r="2.6" stroke="currentColor" stroke-width="1.8"/><path d="M8.3 10.7l7.4-4.2M8.3 13.3l7.4 4.2" stroke="currentColor" stroke-width="1.8"/></svg>
+          <span>${t('modal.share')}</span>
+        </button>
         <button class="btn-save" id="svcDetailBookBtn">${t('book.title')}</button>
       </div>
+      <div class="share-menu hide" id="svcShareMenu"></div>
     </div>`;
   document.body.appendChild(overlay);
   document.getElementById('svcDetailCloseBtn').addEventListener('click', ()=>overlay.remove());
@@ -537,7 +546,102 @@ function openServiceDetailModal(id){
     overlay.remove();
     chooseServiceForBooking(svc.id);
   });
+  document.getElementById('svcDetailShareBtn').addEventListener('click', (e)=>{
+    e.stopPropagation();
+    toggleShareMenu(svc, name, final, currency);
+  });
   overlay.addEventListener('click', (e)=>{ if(e.target===overlay) overlay.remove(); });
+}
+
+/* ---- share menu for service detail modal ---- */
+function buildShareText(name, final, currency){
+  const link = location.href.split('#')[0];
+  return `${name} — ${final} ${currency}\n${link}`;
+}
+
+function toggleShareMenu(svc, name, final, currency){
+  const menu = document.getElementById('svcShareMenu');
+  const shareBtn = document.getElementById('svcDetailShareBtn');
+  if(!menu.classList.contains('hide')){
+    menu.classList.add('hide');
+    shareBtn.setAttribute('aria-expanded','false');
+    return;
+  }
+  const text = buildShareText(name, final, currency);
+  const link = location.href.split('#')[0];
+  const encodedText = encodeURIComponent(text);
+  const encodedLink = encodeURIComponent(link);
+
+  const items = [];
+  if(navigator.share){
+    items.push({key:'native', label:t('share.native'), icon:'📱', action:()=>{
+      navigator.share({title:name, text, url:link}).catch(()=>{});
+    }});
+  }
+  items.push(
+    {key:'whatsapp', label:t('share.whatsapp'), icon:'🟢', action:()=>{
+      window.open(`https://wa.me/?text=${encodedText}`, '_blank', 'noopener');
+    }},
+    {key:'telegram', label:t('share.telegram'), icon:'🔵', action:()=>{
+      window.open(`https://t.me/share/url?url=${encodedLink}&text=${encodeURIComponent(name + ' — ' + final + ' ' + currency)}`, '_blank', 'noopener');
+    }},
+    {key:'facebook', label:t('share.facebook'), icon:'🔷', action:()=>{
+      window.open(`https://www.facebook.com/sharer/sharer.php?u=${encodedLink}`, '_blank', 'noopener');
+    }},
+    {key:'instagram', label:t('share.instagram'), icon:'📷', action:()=>{
+      copyTextToClipboard(text);
+      showToast(t('toast.copiedForInstagram'));
+      window.open('https://www.instagram.com/', '_blank', 'noopener');
+    }},
+    {key:'youtube', label:t('share.youtube'), icon:'▶️', action:()=>{
+      copyTextToClipboard(text);
+      showToast(t('toast.copiedForYoutube'));
+      window.open('https://www.youtube.com/', '_blank', 'noopener');
+    }},
+    {key:'copy', label:t('share.copyLink'), icon:'🔗', action:()=>{
+      copyTextToClipboard(link);
+      showToast(t('toast.linkCopied'));
+    }}
+  );
+
+  menu.innerHTML = items.map(i=>`<button type="button" class="share-menu-item" data-share="${i.key}"><span class="share-menu-icon">${i.icon}</span><span>${escapeHtml(i.label)}</span></button>`).join('');
+  menu.querySelectorAll('.share-menu-item').forEach((btn,idx)=>{
+    btn.addEventListener('click', (e)=>{
+      e.stopPropagation();
+      items[idx].action();
+      menu.classList.add('hide');
+      shareBtn.setAttribute('aria-expanded','false');
+    });
+  });
+  menu.classList.remove('hide');
+  shareBtn.setAttribute('aria-expanded','true');
+  const closeOnOutsideClick = (e)=>{
+    if(!menu.contains(e.target) && e.target!==shareBtn){
+      menu.classList.add('hide');
+      shareBtn.setAttribute('aria-expanded','false');
+      document.removeEventListener('click', closeOnOutsideClick);
+    }
+  };
+  setTimeout(()=>document.addEventListener('click', closeOnOutsideClick), 0);
+}
+
+function copyTextToClipboard(text){
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).catch(()=>fallbackCopy(text));
+  } else {
+    fallbackCopy(text);
+  }
+}
+
+function fallbackCopy(text){
+  const ta = document.createElement('textarea');
+  ta.value = text;
+  ta.style.position = 'fixed';
+  ta.style.opacity = '0';
+  document.body.appendChild(ta);
+  ta.select();
+  try{ document.execCommand('copy'); }catch(e){}
+  ta.remove();
 }
 
 /* ===================== booking options ===================== */
@@ -1900,7 +2004,6 @@ function bindEvents(){
   document.getElementById('adminBtn').addEventListener('click', handleAdminClick);
   document.getElementById('dashNavBtn').addEventListener('click', showDashboard);
   document.getElementById('dashBackBtn').addEventListener('click', showLanding);
-  document.getElementById('dashAddBtn').addEventListener('click', ()=>openServiceModal(null));
   document.getElementById('dashSettingsBtn').addEventListener('click', openSettingsModal);
   document.getElementById('dashAddCatBtn').addEventListener('click', ()=>openCategoryModal(null));
   document.getElementById('dashAddBaBtn').addEventListener('click', ()=>openBaModal(null));
