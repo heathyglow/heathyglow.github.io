@@ -74,6 +74,7 @@ const STRINGS = {
     "modal.category":"التصنيف",
     "modal.cancel":"إلغاء","modal.save":"حفظ","modal.delete":"حذف","modal.close":"إغلاق","modal.share":"مشاركة",
     "share.native":"مشاركة عبر الجهاز","share.whatsapp":"واتساب","share.telegram":"تيليجرام","share.facebook":"فيسبوك","share.instagram":"إنستجرام","share.youtube":"يوتيوب","share.copyLink":"نسخ التوصية والرابط",
+    "share.withImage":"مشاركة بالصورة","share.openImage":"فتح/حفظ الصورة",
     "toast.linkCopied":"تم نسخ التوصية والرابط","toast.copiedForInstagram":"تم نسخ التوصية والرابط — افتحي إنستجرام وألصقيها في منشور أو ستوري","toast.copiedForYoutube":"تم نسخ التوصية والرابط — افتحي يوتيوب وألصقيها في الوصف أو التعليق",
     "edit":"تعديل",
     "toast.saved":"تم الحفظ بنجاح","toast.deleted":"تم حذف الخدمة","toast.selectService":"يرجى اختيار الخدمة أولاً",
@@ -91,6 +92,7 @@ const STRINGS = {
     "dash.trustRating":"التقييم","dash.trustSave":"حفظ الإنجازات",
     "dash.certListTitle":"الشهادات","dash.addCert":"+ إضافة شهادة",
     "dash.catTitle":"تصنيفات وخدمات العناية","dash.addCategory":"+ إضافة تصنيف","dash.addServiceToCat":"+ إضافة خدمة",
+    "dash.dragToReorder":"اسحب لإعادة الترتيب","dash.moveUp":"نقل لأعلى","dash.moveDown":"نقل لأسفل",
     "dash.catEmpty":"لا توجد خدمات في هذا التصنيف بعد",
     "dash.noCategories":"لا توجد تصنيفات بعد — أضيفي تصنيفًا أولًا",
     "ba.modalAddTitle":"إضافة نتيجة جديدة","ba.modalEditTitle":"تعديل النتيجة",
@@ -149,6 +151,7 @@ const STRINGS = {
     "modal.category":"Category",
     "modal.cancel":"Cancel","modal.save":"Save","modal.delete":"Delete","modal.close":"Close","modal.share":"Share",
     "share.native":"Share via device","share.whatsapp":"WhatsApp","share.telegram":"Telegram","share.facebook":"Facebook","share.instagram":"Instagram","share.youtube":"YouTube","share.copyLink":"Copy Recommendation & Link",
+    "share.withImage":"Share with Image","share.openImage":"Open Image",
     "toast.linkCopied":"Recommendation & link copied","toast.copiedForInstagram":"Recommendation & link copied — open Instagram and paste into a post or story","toast.copiedForYoutube":"Recommendation & link copied — open YouTube and paste into a description or comment",
     "edit":"Edit",
     "toast.saved":"Saved successfully","toast.deleted":"Service deleted","toast.selectService":"Please select a service first",
@@ -166,6 +169,7 @@ const STRINGS = {
     "dash.trustRating":"Rating","dash.trustSave":"Save Achievements",
     "dash.certListTitle":"Certificates","dash.addCert":"+ Add Certificate",
     "dash.catTitle":"Service Categories","dash.addCategory":"+ Add Category","dash.addServiceToCat":"+ Add Service",
+    "dash.dragToReorder":"Drag to reorder","dash.moveUp":"Move up","dash.moveDown":"Move down",
     "dash.catEmpty":"No services in this category yet",
     "dash.noCategories":"No categories yet — add one first",
     "ba.modalAddTitle":"Add New Result","ba.modalEditTitle":"Edit Result",
@@ -219,16 +223,16 @@ const PLACEHOLDER_IMG = "data:image/svg+xml;utf8," + encodeURIComponent(
 );
 
 const DEFAULT_CATEGORIES = [
-  {id:'cat_default', name_ar:'العناية بالبشرة والتجميل', name_en:'Skincare & Aesthetics', desc_ar:'جلسات تجميلية وعلاجية متكاملة للعناية الكاملة ببشرتك', desc_en:'Comprehensive cosmetic and therapeutic sessions for complete skin care'}
+  {id:'cat_default', name_ar:'العناية بالبشرة والتجميل', name_en:'Skincare & Aesthetics', desc_ar:'جلسات تجميلية وعلاجية متكاملة للعناية الكاملة ببشرتك', desc_en:'Comprehensive cosmetic and therapeutic sessions for complete skin care', sort_order:0}
 ];
 
 const DEFAULT_SERVICES = [
-  {id:'d1', categoryId:'cat_default', name_ar:'تنظيف بشرة عميق', name_en:'Deep Facial Cleansing', desc_ar:'تنظيف وتقشير لبشرة نضرة وخالية من الشوائب', desc_en:'Deep cleansing & exfoliation for fresh, clear skin', details_ar:'', details_en:'', price:450, discount:0, duration_ar:'45 دقيقة', duration_en:'45 min'},
-  {id:'d2', categoryId:'cat_default', name_ar:'هيدرافيشل', name_en:'HydraFacial', desc_ar:'ترطيب وتجديد الخلايا بتقنية الهيدرافيشل الحديثة', desc_en:'Hydration & cell renewal with modern HydraFacial tech', details_ar:'', details_en:'', price:900, discount:10, duration_ar:'60 دقيقة', duration_en:'60 min'},
-  {id:'d3', categoryId:'cat_default', name_ar:'تقشير كيميائي', name_en:'Chemical Peel', desc_ar:'تفتيح وتوحيد لون البشرة وتقليل التصبغات', desc_en:'Brightening, even tone & pigmentation reduction', details_ar:'', details_en:'', price:600, discount:0, duration_ar:'30 دقيقة', duration_en:'30 min'},
-  {id:'d4', categoryId:'cat_default', name_ar:'شد البشرة بالراديو فريكونسي', name_en:'RF Skin Tightening', desc_ar:'شد وتجديد نضارة البشرة دون جراحة', desc_en:'Non-surgical skin tightening & rejuvenation', details_ar:'', details_en:'', price:1200, discount:15, duration_ar:'50 دقيقة', duration_en:'50 min'},
-  {id:'d5', categoryId:'cat_default', name_ar:'ميزوثيرابي للوجه', name_en:'Facial Mesotherapy', desc_ar:'تغذية البشرة بالفيتامينات لإشراقة فورية', desc_en:'Vitamin infusion for instant skin radiance', details_ar:'', details_en:'', price:750, discount:0, duration_ar:'40 دقيقة', duration_en:'40 min'},
-  {id:'d6', categoryId:'cat_default', name_ar:'جلسة نضارة بالليزر', name_en:'Laser Glow Session', desc_ar:'تحسين ملمس البشرة ومعالجة آثار الحبوب', desc_en:'Improves skin texture and treats acne marks', details_ar:'', details_en:'', price:1000, discount:0, duration_ar:'55 دقيقة', duration_en:'55 min'}
+  {id:'d1', categoryId:'cat_default', name_ar:'تنظيف بشرة عميق', name_en:'Deep Facial Cleansing', desc_ar:'تنظيف وتقشير لبشرة نضرة وخالية من الشوائب', desc_en:'Deep cleansing & exfoliation for fresh, clear skin', details_ar:'', details_en:'', price:450, discount:0, duration_ar:'45 دقيقة', duration_en:'45 min', sort_order:0},
+  {id:'d2', categoryId:'cat_default', name_ar:'هيدرافيشل', name_en:'HydraFacial', desc_ar:'ترطيب وتجديد الخلايا بتقنية الهيدرافيشل الحديثة', desc_en:'Hydration & cell renewal with modern HydraFacial tech', details_ar:'', details_en:'', price:900, discount:10, duration_ar:'60 دقيقة', duration_en:'60 min', sort_order:1},
+  {id:'d3', categoryId:'cat_default', name_ar:'تقشير كيميائي', name_en:'Chemical Peel', desc_ar:'تفتيح وتوحيد لون البشرة وتقليل التصبغات', desc_en:'Brightening, even tone & pigmentation reduction', details_ar:'', details_en:'', price:600, discount:0, duration_ar:'30 دقيقة', duration_en:'30 min', sort_order:2},
+  {id:'d4', categoryId:'cat_default', name_ar:'شد البشرة بالراديو فريكونسي', name_en:'RF Skin Tightening', desc_ar:'شد وتجديد نضارة البشرة دون جراحة', desc_en:'Non-surgical skin tightening & rejuvenation', details_ar:'', details_en:'', price:1200, discount:15, duration_ar:'50 دقيقة', duration_en:'50 min', sort_order:3},
+  {id:'d5', categoryId:'cat_default', name_ar:'ميزوثيرابي للوجه', name_en:'Facial Mesotherapy', desc_ar:'تغذية البشرة بالفيتامينات لإشراقة فورية', desc_en:'Vitamin infusion for instant skin radiance', details_ar:'', details_en:'', price:750, discount:0, duration_ar:'40 دقيقة', duration_en:'40 min', sort_order:4},
+  {id:'d6', categoryId:'cat_default', name_ar:'جلسة نضارة بالليزر', name_en:'Laser Glow Session', desc_ar:'تحسين ملمس البشرة ومعالجة آثار الحبوب', desc_en:'Improves skin texture and treats acne marks', details_ar:'', details_en:'', price:1000, discount:0, duration_ar:'55 دقيقة', duration_en:'55 min', sort_order:5}
 ];
 
 /* Seed before/after results — illustrative placeholders until real,
@@ -388,6 +392,13 @@ function isValidUuid(id){
   return typeof id === 'string' && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id);
 }
 
+/* Always derive display order from sort_order (never from array/insert
+   order), so both drag-and-drop and Move Up/Down just change this one
+   number and every render stays in sync automatically. */
+function sortByOrder(arr){
+  return [...arr].sort((a,b)=>(a.sort_order ?? 0) - (b.sort_order ?? 0));
+}
+
 function discountedPrice(svc){
   const d = Number(svc.discount) || 0;
   if(d <= 0) return svc.price;
@@ -466,8 +477,8 @@ function renderServices(){
   if(!container) return;
   container.innerHTML = '';
   const usedCategoryIds = new Set(state.categories.map(c=>c.id));
-  state.categories.forEach(cat=>{
-    const svcs = state.services.filter(s=>s.categoryId===cat.id);
+  sortByOrder(state.categories).forEach(cat=>{
+    const svcs = sortByOrder(state.services.filter(s=>s.categoryId===cat.id));
     if(!svcs.length) return;
     const name = lang==='ar' ? cat.name_ar : cat.name_en;
     const desc = lang==='ar' ? cat.desc_ar : cat.desc_en;
@@ -606,6 +617,38 @@ function getShareItems(svc){
       navigator.share({title:name, text, url:link}).catch(()=>{});
     }});
   }
+  if(svc.imageUrl){
+    items.push({key:'shareImage', label:t('share.withImage'), icon:'🖼️', action: async ()=>{
+      const fallbackShare = ()=>{
+        if(navigator.share){
+          navigator.share({title:name, text, url:link}).catch(()=>{
+            copyTextToClipboard(text);
+            showToast(t('toast.linkCopied'));
+          });
+        } else {
+          copyTextToClipboard(text);
+          showToast(t('toast.linkCopied'));
+        }
+      };
+      try{
+        const resp = await fetch(svc.imageUrl);
+        const blob = await resp.blob();
+        const ext = (blob.type.split('/')[1] || 'jpg').split('+')[0];
+        const file = new File([blob], `service.${ext}`, {type: blob.type || 'image/jpeg'});
+        if(navigator.canShare && navigator.canShare({files:[file]})){
+          await navigator.share({files:[file], title:name, text});
+        } else {
+          fallbackShare();
+        }
+      }catch(err){
+        console.error('Image share failed:', err);
+        fallbackShare();
+      }
+    }});
+    items.push({key:'openImage', label:t('share.openImage'), icon:'🔍', action:()=>{
+      window.open(svc.imageUrl, '_blank', 'noopener');
+    }});
+  }
   items.push(
     {key:'whatsapp', label:t('share.whatsapp'), icon:'🟢', action:()=>{
       window.open(`https://wa.me/?text=${encodedText}`, '_blank', 'noopener');
@@ -690,7 +733,7 @@ function renderBookCategoryOptions(){
   const catSel = document.getElementById('bookCategory');
   const prev = catSel.value;
   catSel.innerHTML = '';
-  state.categories.forEach(cat=>{
+  sortByOrder(state.categories).forEach(cat=>{
     const opt = document.createElement('option');
     opt.value = cat.id;
     opt.textContent = lang==='ar' ? cat.name_ar : cat.name_en;
@@ -714,7 +757,7 @@ function renderBookServiceOptions(){
     if(activeCategoryId) catSel.value = activeCategoryId;
   }
   svcSel.innerHTML = '';
-  state.services.filter(s=>s.categoryId===activeCategoryId).forEach(svc=>{
+  sortByOrder(state.services.filter(s=>s.categoryId===activeCategoryId)).forEach(svc=>{
     const opt = document.createElement('option');
     opt.value = svc.id;
     opt.textContent = lang==='ar' ? svc.name_ar : svc.name_en;
@@ -950,50 +993,218 @@ function renderCategoryDashboard(){
   const container = document.getElementById('dashCategoryList');
   if(!container) return;
   container.innerHTML = '';
-  state.categories.forEach(cat=>{
+  const sortedCats = sortByOrder(state.categories);
+  sortedCats.forEach((cat, catIdx)=>{
     const name = lang==='ar' ? cat.name_ar : cat.name_en;
     const desc = lang==='ar' ? cat.desc_ar : cat.desc_en;
-    const svcs = state.services.filter(s=>s.categoryId===cat.id);
+    const svcs = sortByOrder(state.services.filter(s=>s.categoryId===cat.id));
     const block = document.createElement('div');
     block.className = 'cat-block';
+    block.setAttribute('data-cat-id', cat.id);
     block.innerHTML = `
       <div class="cat-block-head">
-        <div><h4>${escapeHtml(name||'')}</h4>${desc?`<p>${escapeHtml(desc)}</p>`:''}</div>
+        <div class="cat-block-title-row">
+          <div class="order-ctrl">
+            <span class="drag-handle" title="${t('dash.dragToReorder')}">⠿</span>
+            <button type="button" class="ord-btn" data-act="catUp" ${catIdx===0?'disabled':''} aria-label="${t('dash.moveUp')}">↑</button>
+            <button type="button" class="ord-btn" data-act="catDown" ${catIdx===sortedCats.length-1?'disabled':''} aria-label="${t('dash.moveDown')}">↓</button>
+          </div>
+          <div><h4>${escapeHtml(name||'')}</h4>${desc?`<p>${escapeHtml(desc)}</p>`:''}</div>
+        </div>
         <div class="cat-block-actions">
           <button class="edit-btn" data-act="editCat">${t('edit')}</button>
           <button class="btn-primary small" data-act="addSvc">${t('dash.addServiceToCat')}</button>
         </div>
       </div>
       <div class="dash-row head">
-        <span></span><span>${t('dash.colName')}</span><span>${t('dash.colPrice')}</span><span class="col-dur">${t('dash.colDuration')}</span><span class="col-edit"></span>
+        <span></span><span></span><span>${t('dash.colName')}</span><span>${t('dash.colPrice')}</span><span class="col-dur">${t('dash.colDuration')}</span><span class="col-edit"></span>
       </div>
-      <div class="cat-svc-list"></div>`;
+      <div class="cat-svc-list" data-cat-id="${cat.id}"></div>`;
     block.querySelector('[data-act="editCat"]').addEventListener('click', ()=>openCategoryModal(cat.id));
     block.querySelector('[data-act="addSvc"]').addEventListener('click', ()=>openServiceModal(null, cat.id));
+    block.querySelector('[data-act="catUp"]').addEventListener('click', ()=>moveCategory(cat.id, -1));
+    block.querySelector('[data-act="catDown"]').addEventListener('click', ()=>moveCategory(cat.id, 1));
+
+    const handle = block.querySelector('.drag-handle');
+    handle.addEventListener('mousedown', ()=>{ block.draggable = true; });
+    handle.addEventListener('touchstart', ()=>{ block.draggable = true; }, {passive:true});
+    block.addEventListener('dragstart', ()=>{ block.classList.add('dragging'); });
+    block.addEventListener('dragend', ()=>{ block.draggable = false; block.classList.remove('dragging'); });
 
     const list = block.querySelector('.cat-svc-list');
     if(!svcs.length){
       list.innerHTML = `<div class="cat-empty">${t('dash.catEmpty')}</div>`;
     } else {
-      svcs.forEach(svc=>{
+      svcs.forEach((svc, svcIdx)=>{
         const name2 = lang==='ar' ? svc.name_ar : svc.name_en;
         const duration = lang==='ar' ? svc.duration_ar : svc.duration_en;
         const final = discountedPrice(svc);
         const currency = lang==='ar' ? 'ج.م' : 'EGP';
         const row = document.createElement('div');
         row.className = 'dash-row';
+        row.setAttribute('data-svc-id', svc.id);
         row.innerHTML = `
+          <div class="order-ctrl">
+            <span class="drag-handle" title="${t('dash.dragToReorder')}">⠿</span>
+            <button type="button" class="ord-btn" data-act="svcUp" ${svcIdx===0?'disabled':''} aria-label="${t('dash.moveUp')}">↑</button>
+            <button type="button" class="ord-btn" data-act="svcDown" ${svcIdx===svcs.length-1?'disabled':''} aria-label="${t('dash.moveDown')}">↓</button>
+          </div>
           <img src="${escapeHtml(svc.imageUrl || PLACEHOLDER_IMG)}" alt="">
           <span>${escapeHtml(name2||'')}</span>
           <span>${final} ${currency}${final<svc.price?` <small style="opacity:.6;text-decoration:line-through">${svc.price}</small>`:''}</span>
           <span class="col-dur">${escapeHtml(duration||'')}</span>
           <span class="col-edit"><button class="edit-btn">${t('edit')}</button></span>`;
         row.querySelector('.edit-btn').addEventListener('click', ()=>openServiceModal(svc.id));
+        row.querySelector('[data-act="svcUp"]').addEventListener('click', ()=>moveService(svc.id, -1));
+        row.querySelector('[data-act="svcDown"]').addEventListener('click', ()=>moveService(svc.id, 1));
+        const svcHandle = row.querySelector('.drag-handle');
+        svcHandle.addEventListener('mousedown', ()=>{ row.draggable = true; });
+        svcHandle.addEventListener('touchstart', ()=>{ row.draggable = true; }, {passive:true});
+        row.addEventListener('dragstart', ()=>{ row.classList.add('dragging'); });
+        row.addEventListener('dragend', ()=>{ row.draggable = false; row.classList.remove('dragging'); });
         list.appendChild(row);
+      });
+      enableSortable(list, '.dash-row[data-svc-id]', ()=>{
+        const orderedIds = Array.from(list.querySelectorAll('.dash-row[data-svc-id]')).map(el=>el.getAttribute('data-svc-id'));
+        applyServiceOrder(cat.id, orderedIds);
       });
     }
     container.appendChild(block);
   });
+  enableSortable(container, '.cat-block', ()=>{
+    const orderedIds = Array.from(container.querySelectorAll('.cat-block')).map(el=>el.getAttribute('data-cat-id'));
+    applyCategoryOrder(orderedIds);
+  });
+}
+
+/* ---- generic drag-and-drop list reordering (desktop; mobile uses the
+   Move Up/Down buttons instead, since native HTML5 drag doesn't fire on
+   touch in most mobile browsers) ---- */
+function getDragAfterElement(container, y, itemSelector){
+  const els = [...container.querySelectorAll(itemSelector)].filter(el=>!el.classList.contains('dragging'));
+  return els.reduce((closest, child)=>{
+    const box = child.getBoundingClientRect();
+    const offset = y - box.top - box.height/2;
+    if(offset < 0 && offset > closest.offset) return {offset, element: child};
+    return closest;
+  }, {offset:-Infinity, element:null}).element;
+}
+
+function enableSortable(container, itemSelector, onReordered){
+  container.addEventListener('dragover', (e)=>{
+    const dragging = container.querySelector(itemSelector + '.dragging');
+    if(!dragging || dragging.parentElement !== container) return;
+    e.preventDefault();
+    const after = getDragAfterElement(container, e.clientY, itemSelector);
+    if(after == null) container.appendChild(dragging);
+    else container.insertBefore(dragging, after);
+  });
+  container.addEventListener('drop', (e)=>{
+    const dragging = container.querySelector(itemSelector + '.dragging');
+    if(!dragging || dragging.parentElement !== container) return;
+    e.preventDefault();
+    onReordered();
+  });
+}
+
+/* Reordering persists to an integer "sort_order" column on the
+   "categories" and "services" Supabase tables. If that column doesn't
+   exist yet, every update below fails silently (caught, logged as a
+   warning) and the new order simply stays local-only — add the column
+   with: alter table categories add column sort_order integer default 0;
+   alter table services add column sort_order integer default 0; */
+
+/* ---- reorder: categories ---- */
+function moveCategory(id, dir){
+  const sorted = sortByOrder(state.categories);
+  const idx = sorted.findIndex(c=>c.id===id);
+  const swapIdx = idx + dir;
+  if(idx<0 || swapIdx<0 || swapIdx>=sorted.length) return;
+  const a = sorted[idx], b = sorted[swapIdx];
+  const tmp = a.sort_order ?? idx;
+  a.sort_order = b.sort_order ?? swapIdx;
+  b.sort_order = tmp;
+  persistCategoryOrder();
+  renderCategoryDashboard();
+  renderServices();
+  renderBookCategoryOptions();
+}
+
+function applyCategoryOrder(orderedIds){
+  orderedIds.forEach((id, i)=>{
+    const cat = state.categories.find(c=>c.id===id);
+    if(cat) cat.sort_order = i;
+  });
+  persistCategoryOrder();
+  renderCategoryDashboard();
+  renderServices();
+  renderBookCategoryOptions();
+}
+
+async function persistCategoryOrder(){
+  persistCategoriesLocal();
+  if(state.dataMode === 'supabase' && sbClient){
+    try{
+      const results = await Promise.allSettled(
+        state.categories.filter(c=>isValidUuid(c.id)).map(c=>
+          sbClient.from('categories').update({sort_order: c.sort_order}).eq('id', c.id)
+        )
+      );
+      if(results.some(r=>r.status==='rejected' || (r.value && r.value.error))){
+        console.warn('Category sort_order not saved to Supabase (column may be missing) — kept locally only.');
+      }
+    }catch(e){
+      console.warn('Category sort_order save failed — kept locally only:', e);
+    }
+  }
+}
+
+/* ---- reorder: services within a category ---- */
+function moveService(id, dir){
+  const svc = state.services.find(s=>s.id===id);
+  if(!svc) return;
+  const siblings = sortByOrder(state.services.filter(s=>s.categoryId===svc.categoryId));
+  const idx = siblings.findIndex(s=>s.id===id);
+  const swapIdx = idx + dir;
+  if(idx<0 || swapIdx<0 || swapIdx>=siblings.length) return;
+  const a = siblings[idx], b = siblings[swapIdx];
+  const tmp = a.sort_order ?? idx;
+  a.sort_order = b.sort_order ?? swapIdx;
+  b.sort_order = tmp;
+  persistServiceOrder(svc.categoryId);
+  renderCategoryDashboard();
+  renderServices();
+  renderBookServiceOptions();
+}
+
+function applyServiceOrder(categoryId, orderedIds){
+  orderedIds.forEach((id, i)=>{
+    const svc = state.services.find(s=>s.id===id);
+    if(svc) svc.sort_order = i;
+  });
+  persistServiceOrder(categoryId);
+  renderCategoryDashboard();
+  renderServices();
+  renderBookServiceOptions();
+}
+
+async function persistServiceOrder(categoryId){
+  persistLocal();
+  if(state.dataMode === 'supabase' && sbClient){
+    try{
+      const subset = state.services.filter(s=>s.categoryId===categoryId);
+      const results = await Promise.allSettled(
+        subset.filter(s=>isValidUuid(s.id)).map(s=>
+          sbClient.from('services').update({sort_order: s.sort_order}).eq('id', s.id)
+        )
+      );
+      if(results.some(r=>r.status==='rejected' || (r.value && r.value.error))){
+        console.warn('Service sort_order not saved to Supabase (column may be missing) — kept locally only.');
+      }
+    }catch(e){
+      console.warn('Service sort_order save failed — kept locally only:', e);
+    }
+  }
 }
 
 function renderBaDashboard(){
@@ -1214,7 +1425,7 @@ async function seedDefaultCategories(){
     console.error('Supabase category seed failed:', error);
     return DEFAULT_CATEGORIES.slice();
   }
-  return [{id: data.id, name_ar: data.name_ar, name_en: data.name_en, desc_ar: data.desc_ar, desc_en: data.desc_en}];
+  return [{id: data.id, name_ar: data.name_ar, name_en: data.name_en, desc_ar: data.desc_ar, desc_en: data.desc_en, sort_order: data.sort_order ?? 0}];
 }
 
 async function loadCategories(){
@@ -1227,7 +1438,7 @@ async function loadCategories(){
       console.error('Supabase categories load failed:', error);
       state.categories = cacheOrDefault('hgc_categories', DEFAULT_CATEGORIES);
     } else if(data && data.length){
-      state.categories = data.map(row=>({id:row.id, name_ar:row.name_ar, name_en:row.name_en, desc_ar:row.desc_ar, desc_en:row.desc_en}));
+      state.categories = data.map((row,i)=>({id:row.id, name_ar:row.name_ar, name_en:row.name_en, desc_ar:row.desc_ar, desc_en:row.desc_en, sort_order: row.sort_order ?? i}));
     } else {
       state.categories = await seedDefaultCategories();
     }
@@ -1253,10 +1464,11 @@ async function seedDefaultServices(categoryId){
     console.error('Supabase services seed failed:', error);
     return DEFAULT_SERVICES.slice();
   }
-  return data.map(row=>({
+  return data.map((row,i)=>({
     id: row.id, categoryId: row.category_id, name_ar: row.name_ar, name_en: row.name_en,
     desc_ar: row.desc_ar, desc_en: row.desc_en, details_ar: row.details_ar || '', details_en: row.details_en || '',
-    price: row.price, discount: row.discount || 0, duration_ar: row.duration_ar, duration_en: row.duration_en, imageUrl: row.image_url
+    price: row.price, discount: row.discount || 0, duration_ar: row.duration_ar, duration_en: row.duration_en, imageUrl: row.image_url,
+    sort_order: row.sort_order ?? i
   }));
 }
 
@@ -1264,12 +1476,13 @@ async function loadServices(){
   if(state.servicesLoaded) return; // guard against duplicate fetches on load
   state.servicesLoaded = true;
 
-  const mapRow = row=>({
+  const mapRow = (row,i)=>({
     id: row.id, categoryId: row.category_id, name_ar: row.name_ar, name_en: row.name_en,
     desc_ar: row.desc_ar, desc_en: row.desc_en, details_ar: row.details_ar || '', details_en: row.details_en || '',
     price: row.price, discount: row.discount || 0,
     duration_ar: row.duration_ar, duration_en: row.duration_en,
-    imageUrl: row.image_url
+    imageUrl: row.image_url,
+    sort_order: row.sort_order ?? i
   });
 
   if(state.dataMode === 'supabase' && sbClient){
@@ -1466,6 +1679,8 @@ async function saveService(){
     } else {
       newSvc = {id: 's_' + Date.now(), ...data};
     }
+    const siblingMax = state.services.filter(s=>s.categoryId===data.categoryId).reduce((m,s)=>Math.max(m, s.sort_order ?? 0), -1);
+    newSvc.sort_order = siblingMax + 1;
     if(editingId){
       const idx = state.services.findIndex(s=>s.id===editingId);
       if(idx>-1) state.services[idx] = newSvc; else state.services.push(newSvc);
@@ -1568,6 +1783,8 @@ async function saveCategory(){
     } else {
       newCat = {id: 'cat_' + Date.now(), ...data};
     }
+    const maxOrder = state.categories.reduce((m,c)=>Math.max(m, c.sort_order ?? 0), -1);
+    newCat.sort_order = maxOrder + 1;
     if(editingId){
       const idx = state.categories.findIndex(c=>c.id===editingId);
       if(idx>-1) state.categories[idx] = newCat; else state.categories.push(newCat);
