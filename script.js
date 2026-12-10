@@ -30,7 +30,12 @@ const CONFIG = {
     {day:6, open:"10:00", close:"18:00", closed:false}
   ],
 
-  DEFAULT_TRUST: {years:"+8", cases:"+1200", rating:"4.9"}
+  DEFAULT_TRUST: {years:"+8", cases:"+1200", rating:"4.9"},
+
+  // Live production URL — used to build deep links and the share/recommendation
+  // message so a shared link always points at the real published site, even
+  // when testing locally.
+  SITE_URL: "https://heathyglow.github.io/"
 };
 
 /* ===================== i18n ===================== */
@@ -68,8 +73,8 @@ const STRINGS = {
     "modal.upload":"رفع صورة الخدمة — سيتم ضغطها تلقائيًا (WebP)",
     "modal.category":"التصنيف",
     "modal.cancel":"إلغاء","modal.save":"حفظ","modal.delete":"حذف","modal.close":"إغلاق","modal.share":"مشاركة",
-    "share.native":"مشاركة عبر الجهاز","share.whatsapp":"واتساب","share.telegram":"تيليجرام","share.facebook":"فيسبوك","share.instagram":"إنستجرام","share.youtube":"يوتيوب","share.copyLink":"نسخ الرابط",
-    "toast.linkCopied":"تم نسخ الرابط","toast.copiedForInstagram":"تم نسخ تفاصيل الخدمة — افتحي إنستجرام وألصقيها في منشور أو ستوري","toast.copiedForYoutube":"تم نسخ تفاصيل الخدمة — افتحي يوتيوب وألصقيها في الوصف أو التعليق",
+    "share.native":"مشاركة عبر الجهاز","share.whatsapp":"واتساب","share.telegram":"تيليجرام","share.facebook":"فيسبوك","share.instagram":"إنستجرام","share.youtube":"يوتيوب","share.copyLink":"نسخ التوصية والرابط",
+    "toast.linkCopied":"تم نسخ التوصية والرابط","toast.copiedForInstagram":"تم نسخ التوصية والرابط — افتحي إنستجرام وألصقيها في منشور أو ستوري","toast.copiedForYoutube":"تم نسخ التوصية والرابط — افتحي يوتيوب وألصقيها في الوصف أو التعليق",
     "edit":"تعديل",
     "toast.saved":"تم الحفظ بنجاح","toast.deleted":"تم حذف الخدمة","toast.selectService":"يرجى اختيار الخدمة أولاً",
     "toast.selectDate":"يرجى اختيار التاريخ","toast.selectTime":"يرجى اختيار الوقت أو كتابته",
@@ -143,8 +148,8 @@ const STRINGS = {
     "modal.upload":"Upload service image — auto-compressed (WebP)",
     "modal.category":"Category",
     "modal.cancel":"Cancel","modal.save":"Save","modal.delete":"Delete","modal.close":"Close","modal.share":"Share",
-    "share.native":"Share via device","share.whatsapp":"WhatsApp","share.telegram":"Telegram","share.facebook":"Facebook","share.instagram":"Instagram","share.youtube":"YouTube","share.copyLink":"Copy Link",
-    "toast.linkCopied":"Link copied","toast.copiedForInstagram":"Service details copied — open Instagram and paste into a post or story","toast.copiedForYoutube":"Service details copied — open YouTube and paste into a description or comment",
+    "share.native":"Share via device","share.whatsapp":"WhatsApp","share.telegram":"Telegram","share.facebook":"Facebook","share.instagram":"Instagram","share.youtube":"YouTube","share.copyLink":"Copy Recommendation & Link",
+    "toast.linkCopied":"Recommendation & link copied","toast.copiedForInstagram":"Recommendation & link copied — open Instagram and paste into a post or story","toast.copiedForYoutube":"Recommendation & link copied — open YouTube and paste into a description or comment",
     "edit":"Edit",
     "toast.saved":"Saved successfully","toast.deleted":"Service deleted","toast.selectService":"Please select a service first",
     "toast.selectDate":"Please choose a date","toast.selectTime":"Please choose or enter a time",
@@ -533,7 +538,7 @@ function openServiceDetailModal(id){
       <div class="modal-actions svc-detail-actions">
         <button class="btn-cancel" id="svcDetailCloseBtn">${t('modal.close')}</button>
         <button class="btn-share" id="svcDetailShareBtn" type="button" aria-haspopup="true" aria-expanded="false"
-          data-share-name="${escapeHtml(name||'')}" data-share-price="${final}" data-share-currency="${escapeHtml(currency)}">
+          data-share-id="${escapeHtml(svc.id)}">
           <svg viewBox="0 0 24 24" fill="none" width="17" height="17"><circle cx="18" cy="5" r="2.6" stroke="currentColor" stroke-width="1.8"/><circle cx="6" cy="12" r="2.6" stroke="currentColor" stroke-width="1.8"/><circle cx="18" cy="19" r="2.6" stroke="currentColor" stroke-width="1.8"/><path d="M8.3 10.7l7.4-4.2M8.3 13.3l7.4 4.2" stroke="currentColor" stroke-width="1.8"/></svg>
           <span>${t('modal.share')}</span>
         </button>
@@ -566,14 +571,33 @@ function closeShareMenu(){
   }
 }
 
-function buildShareText(name, final, currency){
-  const link = location.href.split('#')[0];
-  return `${name} — ${final} ${currency}\n${link}`;
+/* Builds the deep link for a service and the polished recommendation
+   message used by every share target, in the active language. */
+function buildShareMessage(svc){
+  const link = `${CONFIG.SITE_URL}?service=${encodeURIComponent(svc.id)}`;
+  const name = lang==='ar' ? svc.name_ar : svc.name_en;
+  const shortDesc = (lang==='ar' ? svc.desc_ar : svc.desc_en) || '';
+  const duration = lang==='ar' ? svc.duration_ar : svc.duration_en;
+  const final = discountedPrice(svc);
+  const hasDiscount = final < svc.price;
+
+  let text;
+  if(lang==='ar'){
+    text = `نرشّح لك ${name} من مركز هيلثي جلو — ${shortDesc}.`
+      + (duration ? `\nالمدة: ${duration}` : '')
+      + `\nالسعر: ${final} ج.م` + (hasDiscount ? ` (بعد خصم ${svc.discount}% من ${svc.price} ج.م)` : '')
+      + `\nالتفاصيل والحجز: ${link}`;
+  } else {
+    text = `I recommend ${name} at Heathy Glow Center — ${shortDesc}.`
+      + (duration ? `\nDuration: ${duration}` : '')
+      + `\nPrice: ${final} EGP` + (hasDiscount ? ` (${svc.discount}% off ${svc.price} EGP)` : '')
+      + `\nDetails & booking: ${link}`;
+  }
+  return {text, link, name};
 }
 
-function getShareItems(name, final, currency){
-  const text = buildShareText(name, final, currency);
-  const link = location.href.split('#')[0];
+function getShareItems(svc){
+  const {text, link, name} = buildShareMessage(svc);
   const encodedText = encodeURIComponent(text);
   const encodedLink = encodeURIComponent(link);
   const items = [];
@@ -587,7 +611,7 @@ function getShareItems(name, final, currency){
       window.open(`https://wa.me/?text=${encodedText}`, '_blank', 'noopener');
     }},
     {key:'telegram', label:t('share.telegram'), icon:'🔵', action:()=>{
-      window.open(`https://t.me/share/url?url=${encodedLink}&text=${encodeURIComponent(name + ' — ' + final + ' ' + currency)}`, '_blank', 'noopener');
+      window.open(`https://t.me/share/url?url=${encodedLink}&text=${encodedText}`, '_blank', 'noopener');
     }},
     {key:'facebook', label:t('share.facebook'), icon:'🔷', action:()=>{
       window.open(`https://www.facebook.com/sharer/sharer.php?u=${encodedLink}`, '_blank', 'noopener');
@@ -603,7 +627,7 @@ function getShareItems(name, final, currency){
       window.open('https://www.youtube.com/', '_blank', 'noopener');
     }},
     {key:'copy', label:t('share.copyLink'), icon:'🔗', action:()=>{
-      copyTextToClipboard(link);
+      copyTextToClipboard(text);
       showToast(t('toast.linkCopied'));
     }}
   );
@@ -612,10 +636,9 @@ function getShareItems(name, final, currency){
 
 function openShareMenuFor(btn){
   closeShareMenu();
-  const name = btn.dataset.shareName || '';
-  const final = btn.dataset.sharePrice || '';
-  const currency = btn.dataset.shareCurrency || '';
-  const items = getShareItems(name, final, currency);
+  const svc = state.services.find(s=>s.id===btn.dataset.shareId);
+  if(!svc) return;
+  const items = getShareItems(svc);
 
   const menu = document.createElement('div');
   menu.className = 'share-menu';
@@ -1267,6 +1290,19 @@ async function loadServices(){
   if(state.services.length) state.selectedServiceId = state.services[0].id;
   persistLocal();
   applyLang();
+  openServiceFromDeepLink();
+}
+
+/* Opens the Service Detail modal straight away when the page was loaded
+   from a shared link such as https://heathyglow.github.io/?service=<id>. */
+function openServiceFromDeepLink(){
+  if(state._deepLinkHandled) return;
+  state._deepLinkHandled = true;
+  const serviceId = new URLSearchParams(location.search).get('service');
+  if(!serviceId) return;
+  if(!state.services.some(s=>s.id===serviceId)) return;
+  chooseServiceForBooking(serviceId);
+  openServiceDetailModal(serviceId);
 }
 
 async function loadSettings(){
