@@ -338,6 +338,17 @@ footer .f-brand{font-family:var(--font-display);font-weight:800;color:#fff;margi
 .upload-box img{max-height:90px;border-radius:8px;margin-bottom:8px;}
 .demo-tag{font-size:.7rem;background:var(--warn);color:#fff;padding:2px 8px;border-radius:999px;margin-inline-start:8px;}
 
+/* interactive before/after crop tool */
+.crop-stage{
+  position:relative;width:100%;max-width:420px;aspect-ratio:4/3;margin:0 auto 16px;
+  overflow:hidden;border-radius:var(--radius-md);background:#1b1211;touch-action:none;cursor:grab;
+}
+.crop-stage:active{cursor:grabbing;}
+.crop-stage img{position:absolute;top:0;left:0;max-width:none;user-select:none;-webkit-user-drag:none;}
+.crop-zoom-row{display:flex;align-items:center;gap:10px;margin-bottom:6px;}
+.crop-zoom-row input[type="range"]{flex:1;}
+.crop-hint{font-size:.76rem;color:var(--text-soft);text-align:center;margin-bottom:16px;}
+
 /* clinic settings modal: hours editor */
 .hours-edit-row{
   display:grid;grid-template-columns:1fr 85px 85px 70px;gap:8px;align-items:center;margin-bottom:8px;
@@ -370,9 +381,12 @@ footer .f-brand{font-family:var(--font-display);font-weight:800;color:#fff;margi
 }
 .ba-dash-row img,.cert-dash-row img{width:36px;height:36px;border-radius:8px;object-fit:cover;background:var(--bg-alt);}
 .cert-dash-row{grid-template-columns:40px 1fr 80px;}
+.ba-dash-row-single{grid-template-columns:40px 1fr 80px;}
 
 /* before/after result cards (dynamic) */
 .ba-img{aspect-ratio:1/1;object-fit:cover;width:100%;display:block;}
+.ba-single{aspect-ratio:4/3;position:relative;overflow:hidden;}
+.ba-single .ba-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;aspect-ratio:auto;}
 
 /* service categories: dashboard management blocks */
 .cat-block{border:1px solid var(--border);border-radius:var(--radius-md);padding:18px;margin-bottom:18px;background:var(--bg);}

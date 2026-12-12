@@ -97,7 +97,9 @@ const STRINGS = {
     "dash.noCategories":"لا توجد تصنيفات بعد — أضيفي تصنيفًا أولًا",
     "ba.modalAddTitle":"إضافة نتيجة جديدة","ba.modalEditTitle":"تعديل النتيجة",
     "ba.titleAr":"عنوان الحالة (عربي)","ba.titleEn":"عنوان الحالة (إنجليزي)",
-    "ba.beforeUpload":"صورة قبل","ba.afterUpload":"صورة بعد",
+    "ba.imageUpload":"صورة قبل وبعد",
+    "ba.cropTitle":"ضبط الصورة","ba.cropHint":"اسحبي الصورة واستخدمي شريط التكبير لضبط الإطار، ثم اضغطي حفظ",
+    "ba.cropZoom":"تكبير/تصغير","ba.cropApply":"حفظ","ba.cropReselect":"اختيار صورة أخرى",
     "cert.modalAddTitle":"إضافة شهادة جديدة","cert.modalEditTitle":"تعديل الشهادة",
     "cert.title":"عنوان الشهادة","cert.issuer":"الجهة المانحة","cert.upload":"صورة الشهادة (اختياري)",
     "cat.modalAddTitle":"إضافة تصنيف جديد","cat.modalEditTitle":"تعديل التصنيف",
@@ -174,7 +176,9 @@ const STRINGS = {
     "dash.noCategories":"No categories yet — add one first",
     "ba.modalAddTitle":"Add New Result","ba.modalEditTitle":"Edit Result",
     "ba.titleAr":"Case title (Arabic)","ba.titleEn":"Case title (English)",
-    "ba.beforeUpload":"Before photo","ba.afterUpload":"After photo",
+    "ba.imageUpload":"Before & After photo",
+    "ba.cropTitle":"Adjust Photo","ba.cropHint":"Drag the image and use the zoom slider to frame it, then press Save",
+    "ba.cropZoom":"Zoom","ba.cropApply":"Save","ba.cropReselect":"Choose another photo",
     "cert.modalAddTitle":"Add New Certificate","cert.modalEditTitle":"Edit Certificate",
     "cert.title":"Certificate title","cert.issuer":"Issuing body","cert.upload":"Certificate image (optional)",
     "cat.modalAddTitle":"Add New Category","cat.modalEditTitle":"Edit Category",
@@ -238,8 +242,8 @@ const DEFAULT_SERVICES = [
 /* Seed before/after results — illustrative placeholders until real,
    approved client photos are uploaded from the Dashboard. */
 const DEFAULT_BA_RESULTS = [
-  {id:'ba1', title_ar:'تفتيح البشرة وتوحيد اللون', title_en:'Skin brightening & tone evening', beforeUrl:null, afterUrl:null},
-  {id:'ba2', title_ar:'نضارة وشد البشرة', title_en:'Radiance & skin firming', beforeUrl:null, afterUrl:null}
+  {id:'ba1', title_ar:'تفتيح البشرة وتوحيد اللون', title_en:'Skin brightening & tone evening', beforeUrl:null, afterUrl:null, imageUrl:null},
+  {id:'ba2', title_ar:'نضارة وشد البشرة', title_en:'Radiance & skin firming', beforeUrl:null, afterUrl:null, imageUrl:null}
 ];
 
 const DEFAULT_CERTIFICATES = [
@@ -367,8 +371,7 @@ const state = {
   editingCertId: null,
   editingCategoryId: null,
   uploadedImageDataUrl: null,
-  uploadedBeforeUrl: null,
-  uploadedAfterUrl: null,
+  uploadedBaImageUrl: null,
   uploadedCertUrl: null,
   categoriesLoaded: false,
   servicesLoaded: false, // guards against duplicate fetches
@@ -874,7 +877,12 @@ function renderBeforeAfter(){
     const title = lang==='ar' ? r.title_ar : r.title_en;
     const card = document.createElement('div');
     card.className = 'ba-card';
-    card.innerHTML = `
+    // New items store one pre-combined, cropped before/after image (r.imageUrl).
+    // Legacy items saved before this change only have separate beforeUrl/afterUrl,
+    // so they keep rendering as the old split card.
+    card.innerHTML = r.imageUrl ? `
+      <div class="ba-single"><img class="ba-img" src="${escapeHtml(r.imageUrl)}" alt=""></div>
+      <div class="ba-label">${escapeHtml(title||'')}</div>` : `
       <div class="ba-split">
         <div class="ba-half before"><span class="ba-tag" data-i18n="ba.before">${t('ba.before')}</span><img class="ba-img" src="${escapeHtml(r.beforeUrl || PLACEHOLDER_BA_IMG)}" alt=""></div>
         <div class="ba-half after"><span class="ba-tag" data-i18n="ba.after">${t('ba.after')}</span><img class="ba-img" src="${escapeHtml(r.afterUrl || PLACEHOLDER_BA_IMG)}" alt=""></div>
@@ -1214,8 +1222,11 @@ function renderBaDashboard(){
   state.baResults.forEach(r=>{
     const title = lang==='ar' ? r.title_ar : r.title_en;
     const row = document.createElement('div');
-    row.className = 'ba-dash-row';
-    row.innerHTML = `
+    row.className = r.imageUrl ? 'ba-dash-row ba-dash-row-single' : 'ba-dash-row';
+    row.innerHTML = r.imageUrl ? `
+      <img src="${escapeHtml(r.imageUrl)}" alt="">
+      <span>${escapeHtml(title||'')}</span>
+      <button class="edit-btn">${t('edit')}</button>` : `
       <img src="${escapeHtml(r.beforeUrl || PLACEHOLDER_BA_IMG)}" alt="">
       <img src="${escapeHtml(r.afterUrl || PLACEHOLDER_BA_IMG)}" alt="">
       <span>${escapeHtml(title||'')}</span>
@@ -1552,7 +1563,7 @@ async function loadBaResults(){
       console.error('Supabase before_after load failed:', error);
       state.baResults = cacheOrDefault('hgc_ba_results', DEFAULT_BA_RESULTS);
     } else {
-      state.baResults = (data && data.length) ? data.map(row=>({id:row.id, title_ar:row.title_ar, title_en:row.title_en, beforeUrl:row.before_url, afterUrl:row.after_url})) : DEFAULT_BA_RESULTS.slice();
+      state.baResults = (data && data.length) ? data.map(row=>({id:row.id, title_ar:row.title_ar, title_en:row.title_en, beforeUrl:row.before_url, afterUrl:row.after_url, imageUrl:row.image_url || null})) : DEFAULT_BA_RESULTS.slice();
     }
   } else {
     state.baResults = cacheOrDefault('hgc_ba_results', DEFAULT_BA_RESULTS);
@@ -1820,8 +1831,7 @@ async function deleteCategory(id){
 /* ---- before/after result add/edit modal ---- */
 function openBaModal(resultId){
   state.editingBaId = resultId;
-  state.uploadedBeforeUrl = null;
-  state.uploadedAfterUrl = null;
+  state.uploadedBaImageUrl = null;
   const r = resultId ? state.baResults.find(x=>x.id===resultId) : null;
 
   const overlay = document.createElement('div');
@@ -1832,18 +1842,11 @@ function openBaModal(resultId){
       <h3>${r ? t('ba.modalEditTitle') : t('ba.modalAddTitle')}</h3>
       <div class="field"><label>${t('ba.titleAr')}</label><input id="ba_title_ar" value="${r?escapeHtml(r.title_ar||''):''}"></div>
       <div class="field"><label>${t('ba.titleEn')}</label><input id="ba_title_en" value="${r?escapeHtml(r.title_en||''):''}"></div>
-      <div class="field"><label>${t('ba.beforeUpload')}</label>
-        <div class="upload-box" id="baBeforeBox">
-          <img src="${escapeHtml((r && r.beforeUrl) || PLACEHOLDER_BA_IMG)}" id="baBeforePreview"><br>
-          <span id="baBeforeLabel">${t('modal.upload')}</span>
-          <input type="file" accept="image/*" id="baBeforeFile" style="display:none">
-        </div>
-      </div>
-      <div class="field"><label>${t('ba.afterUpload')}</label>
-        <div class="upload-box" id="baAfterBox">
-          <img src="${escapeHtml((r && r.afterUrl) || PLACEHOLDER_BA_IMG)}" id="baAfterPreview"><br>
-          <span id="baAfterLabel">${t('modal.upload')}</span>
-          <input type="file" accept="image/*" id="baAfterFile" style="display:none">
+      <div class="field"><label>${t('ba.imageUpload')}</label>
+        <div class="upload-box" id="baImageBox">
+          <img src="${escapeHtml((r && r.imageUrl) || PLACEHOLDER_BA_IMG)}" id="baImagePreview"><br>
+          <span id="baImageLabel">${t('modal.upload')}</span>
+          <input type="file" accept="image/*" id="baImageFile" style="display:none">
         </div>
       </div>
       <div class="modal-actions">
@@ -1854,10 +1857,8 @@ function openBaModal(resultId){
     </div>`;
   document.body.appendChild(overlay);
 
-  document.getElementById('baBeforeBox').addEventListener('click', ()=>document.getElementById('baBeforeFile').click());
-  document.getElementById('baAfterBox').addEventListener('click', ()=>document.getElementById('baAfterFile').click());
-  document.getElementById('baBeforeFile').addEventListener('change', (e)=>handleBaImageUpload(e, 'before'));
-  document.getElementById('baAfterFile').addEventListener('change', (e)=>handleBaImageUpload(e, 'after'));
+  document.getElementById('baImageBox').addEventListener('click', ()=>document.getElementById('baImageFile').click());
+  document.getElementById('baImageFile').addEventListener('change', handleBaImageUpload);
   document.getElementById('baBtnCancel').addEventListener('click', closeBaModal);
   document.getElementById('baBtnSave').addEventListener('click', saveBa);
   const delBtn = document.getElementById('baBtnDelete');
@@ -1870,16 +1871,126 @@ function closeBaModal(){
   if(overlay) overlay.remove();
 }
 
-async function handleBaImageUpload(e, which){
+/* Interactive crop/frame tool: lets the admin drag and zoom the selected
+   photo inside a fixed 4:3 frame before it's compressed and uploaded.
+   Resolves with the cropped Blob, or null if the admin cancelled/reselects. */
+function openCropModal(file){
+  return new Promise((resolve)=>{
+    const overlay = document.createElement('div');
+    overlay.className = 'modal-overlay';
+    overlay.id = 'cropModalOverlay';
+    overlay.innerHTML = `
+      <div class="modal modal-wide">
+        <h3>${t('ba.cropTitle')}</h3>
+        <div class="crop-stage" id="cropStage"><img id="cropImg" draggable="false" alt=""></div>
+        <div class="crop-zoom-row">
+          <span>−</span><input type="range" id="cropZoomRange" min="1" max="3" step="0.01" value="1"><span>+</span>
+        </div>
+        <div class="crop-hint">${t('ba.cropHint')}</div>
+        <div class="modal-actions">
+          <button class="btn-cancel" id="cropBtnCancel">${t('ba.cropReselect')}</button>
+          <button class="btn-save" id="cropBtnApply">${t('ba.cropApply')}</button>
+        </div>
+      </div>`;
+    document.body.appendChild(overlay);
+
+    const stage = document.getElementById('cropStage');
+    const imgEl = document.getElementById('cropImg');
+    const zoomRange = document.getElementById('cropZoomRange');
+    const objUrl = URL.createObjectURL(file);
+    let natW = 0, natH = 0, baseScale = 1, zoom = 1, tx = 0, ty = 0, frameW = 0, frameH = 0;
+    let dragging = false, startX = 0, startY = 0, startTx = 0, startTy = 0;
+
+    const clampPan = ()=>{
+      const scale = baseScale * zoom;
+      const dispW = natW * scale, dispH = natH * scale;
+      tx = Math.max(Math.min(0, frameW - dispW), Math.min(0, tx));
+      ty = Math.max(Math.min(0, frameH - dispH), Math.min(0, ty));
+    };
+    const applyTransform = ()=>{
+      const scale = baseScale * zoom;
+      imgEl.style.width = (natW * scale) + 'px';
+      imgEl.style.height = (natH * scale) + 'px';
+      imgEl.style.transform = `translate(${tx}px, ${ty}px)`;
+    };
+    const cleanup = ()=>{
+      window.removeEventListener('pointermove', onMove);
+      window.removeEventListener('pointerup', onUp);
+      URL.revokeObjectURL(objUrl);
+      overlay.remove();
+    };
+    const finishCancel = ()=>{ cleanup(); resolve(null); };
+
+    imgEl.onload = ()=>{
+      natW = imgEl.naturalWidth; natH = imgEl.naturalHeight;
+      const rect = stage.getBoundingClientRect();
+      frameW = rect.width; frameH = rect.height;
+      baseScale = Math.max(frameW / natW, frameH / natH);
+      zoom = 1;
+      tx = (frameW - natW * baseScale) / 2;
+      ty = (frameH - natH * baseScale) / 2;
+      clampPan();
+      applyTransform();
+    };
+    imgEl.src = objUrl;
+
+    const onDown = (e)=>{
+      dragging = true;
+      startX = e.clientX; startY = e.clientY;
+      startTx = tx; startTy = ty;
+    };
+    const onMove = (e)=>{
+      if(!dragging) return;
+      tx = startTx + (e.clientX - startX);
+      ty = startTy + (e.clientY - startY);
+      clampPan();
+      applyTransform();
+    };
+    const onUp = ()=>{ dragging = false; };
+
+    stage.addEventListener('pointerdown', onDown);
+    window.addEventListener('pointermove', onMove);
+    window.addEventListener('pointerup', onUp);
+
+    zoomRange.addEventListener('input', ()=>{
+      zoom = parseFloat(zoomRange.value);
+      clampPan();
+      applyTransform();
+    });
+
+    document.getElementById('cropBtnCancel').addEventListener('click', finishCancel);
+    overlay.addEventListener('click', (e)=>{ if(e.target === overlay) finishCancel(); });
+
+    document.getElementById('cropBtnApply').addEventListener('click', ()=>{
+      const scale = baseScale * zoom;
+      const sx = -tx / scale, sy = -ty / scale;
+      const sw = frameW / scale, sh = frameH / scale;
+      const outW = 1200, outH = 900; // fixed 4:3, matches the .crop-stage / .ba-single frame
+      const canvas = document.createElement('canvas');
+      canvas.width = outW; canvas.height = outH;
+      canvas.getContext('2d').drawImage(imgEl, sx, sy, sw, sh, 0, 0, outW, outH);
+      canvas.toBlob(blob=>{
+        cleanup();
+        resolve(blob);
+      }, 'image/png', 1);
+    });
+  });
+}
+
+async function handleBaImageUpload(e){
   const file = e.target.files[0];
   if(!file) return;
-  const label = document.getElementById(which==='before' ? 'baBeforeLabel' : 'baAfterLabel');
-  const preview = document.getElementById(which==='before' ? 'baBeforePreview' : 'baAfterPreview');
+  const cropped = await openCropModal(file);
+  e.target.value = '';
+  if(!cropped) return;
+
+  const label = document.getElementById('baImageLabel');
+  const preview = document.getElementById('baImagePreview');
   label.textContent = lang==='ar' ? 'جارِ المعالجة...' : 'Processing...';
   try{
-    const compressed = await compressToWebp(file);
-    const url = await uploadImage(compressed, 'before_after', which);
-    if(which==='before') state.uploadedBeforeUrl = url; else state.uploadedAfterUrl = url;
+    const compressed = await compressToWebp(cropped);
+    const url = await uploadImage(compressed, 'before_after', 'combined');
+    state.uploadedBaImageUrl = url;
     preview.src = url;
     label.textContent = readyLabel(compressed.size);
   }catch(err){
@@ -1894,8 +2005,7 @@ async function saveBa(){
     title_ar: document.getElementById('ba_title_ar').value.trim(),
     title_en: document.getElementById('ba_title_en').value.trim()
   };
-  if(state.uploadedBeforeUrl) data.beforeUrl = state.uploadedBeforeUrl;
-  if(state.uploadedAfterUrl) data.afterUrl = state.uploadedAfterUrl;
+  if(state.uploadedBaImageUrl) data.imageUrl = state.uploadedBaImageUrl;
 
   const editingId = state.editingBaId;
   const isRealEdit = editingId && isValidUuid(editingId);
@@ -1903,11 +2013,9 @@ async function saveBa(){
   if(isRealEdit){
     const idx = state.baResults.findIndex(x=>x.id===editingId);
     if(state.dataMode === 'supabase' && sbClient){
-      const { error } = await sbClient.from('before_after').update({
-        title_ar:data.title_ar, title_en:data.title_en,
-        before_url:data.beforeUrl || (idx>-1 ? state.baResults[idx].beforeUrl : null) || null,
-        after_url:data.afterUrl || (idx>-1 ? state.baResults[idx].afterUrl : null) || null
-      }).eq('id', editingId);
+      const payload = {title_ar:data.title_ar, title_en:data.title_en};
+      if(data.imageUrl) payload.image_url = data.imageUrl;
+      const { error } = await sbClient.from('before_after').update(payload).eq('id', editingId);
       if(error){
         console.error('Supabase before/after update failed:', error);
         showToast(t('toast.cloudSaveFailed'));
@@ -1920,18 +2028,17 @@ async function saveBa(){
     // fresh (never send the invalid id to Supabase).
     let newItem;
     if(state.dataMode === 'supabase' && sbClient){
-      const { data: inserted, error } = await sbClient.from('before_after').insert({
-        title_ar:data.title_ar, title_en:data.title_en,
-        before_url:data.beforeUrl || null, after_url:data.afterUrl || null
-      }).select().single();
+      const payload = {title_ar:data.title_ar, title_en:data.title_en};
+      if(data.imageUrl) payload.image_url = data.imageUrl;
+      const { data: inserted, error } = await sbClient.from('before_after').insert(payload).select().single();
       if(error || !inserted){
         console.error('Supabase before/after insert failed:', error);
         showToast(t('toast.cloudSaveFailed'));
         return;
       }
-      newItem = {id: inserted.id, ...data};
+      newItem = {id: inserted.id, title_ar:data.title_ar, title_en:data.title_en, imageUrl:data.imageUrl || null, beforeUrl:null, afterUrl:null};
     } else {
-      newItem = {id: 'ba_' + Date.now(), ...data};
+      newItem = {id: 'ba_' + Date.now(), title_ar:data.title_ar, title_en:data.title_en, imageUrl:data.imageUrl || null, beforeUrl:null, afterUrl:null};
     }
     if(editingId){
       const idx = state.baResults.findIndex(x=>x.id===editingId);
